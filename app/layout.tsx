@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Sans } from 'next/font/google';
 import { Nav } from '@/components/Nav';
+import { Footer } from '@/components/Footer';
 import { site } from '@/content/site';
 import './globals.css';
 
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <Nav />
         <main id="main">{children}</main>
+        <Footer />
       </body>
     </html>
   );

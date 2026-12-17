@@ -43,6 +43,45 @@ body {
 .on-dark :focus-visible {
   outline-color: var(--amber);
 }
+.on-accent :focus-visible {
+  outline-color: #fff;
+}
+
+/* ------------------------------------------------------------------ */
+/* Who are you? Without JS, CSS :target drives it; with JS, RoleSwitch */
+/* adds .is-js and data-active / aria-current.                         */
+/* ------------------------------------------------------------------ */
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 28px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 0.2s, color 0.2s;
+}
+.role-pill:hover {
+  background: rgb(42 32 24 / 0.06);
+}
+.role-panel {
+  display: none;
+}
+.roles:not(.is-js) .role-panel:target,
+.roles:not(.is-js):not(:has(.role-panel:target)) [data-role-panel='family'],
+.roles.is-js .role-panel[data-active] {
+  display: block;
+}
+.roles:not(.is-js):has(#role-family:target) [data-role-pill='family'],
+.roles:not(.is-js):has(#role-patient:target) [data-role-pill='patient'],
+.roles:not(.is-js):has(#role-referrer:target) [data-role-pill='referrer'],
+.roles:not(.is-js):not(:has(.role-panel:target)) [data-role-pill='family'],
+.roles.is-js .role-pill[aria-current='true'] {
+  background: var(--ink);
+  color: var(--ivory);
+}
 
 /* ------------------------------------------------------------------ */
 /* Type + buttons                                                      */
