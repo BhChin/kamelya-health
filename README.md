@@ -1,12 +1,13 @@
 # Kamelya Home Health: Daylight
 
-Marketing site for Kamelya Home Health (La Mesa, CA). Next.js 14 App Router, TypeScript strict, Tailwind, GSAP + ScrollTrigger.
+Marketing site for Kamelya Home Health (La Mesa, CA). Next.js 14 App Router, TypeScript strict, Tailwind, GSAP + ScrollTrigger. No analytics, chat, or third-party form tools.
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000
 npm run build      # warns if public/images/hero.jpg is missing or under 2400px wide
 npm run typecheck
+npm run confirm    # regenerates CONFIRM.md from the content files
 ```
 
 ## Where things live
@@ -15,13 +16,24 @@ npm run typecheck
 | --- | --- |
 | `styles/tokens.ts` | Colour, radius and ground-drift tokens (Tailwind and `:root` CSS vars come from here) |
 | `content/site.ts` | Phone, facts, image alt text. Unconfirmed values are `null`; never fill them with guesses |
-| `lib/confirm.tsx` | `<Confirm>`: magenta outline in dev, hidden-when-empty in prod |
-| `components/Nav.tsx` | Move 5: floating pill / mobile bottom bar |
-| `components/Hero.tsx` | Finished hero (the default for no-JS, reduced motion and phones) |
+| `content/care.ts` | Service pages, ribbon and footer service lists |
+| `lib/confirm.tsx` | `<Confirm>` and `hasOrDev()`: magenta outline in dev, omitted when empty in prod |
+| `app/actions.ts` | Callback server action (validates and logs only; see TODO) |
 | `components/HeroIntro.tsx` | Move 1: photo through the letters, 100vh pin |
+| `components/GroundDrift.tsx` | Move 2: `--ground` scrubs through four daylight stops |
+| `components/CareFan.tsx` | Move 3: the lotus opens |
+| `components/Ribbon.tsx` | Move 4: outlined services ribbon |
+| `components/Nav.tsx` | Move 5: floating pill / mobile bottom bar |
 | `public/images/` | Photos go here; until then an amber placeholder renders with the filename |
 
-## QA notes
+Every move renders a finished, static page first; motion is layered on only with JS, `prefers-reduced-motion: no-preference` and (for Moves 1 and 3) a viewport of at least 768px.
 
-- `?motion=reduce` on any URL takes the reduced-motion path, for browsers that can't emulate `prefers-reduced-motion`.
-- `scripts/hero-contrast.js`: paste into the console on `/` for a worst-case AA check of the hero headline against its scrim.
+## QA
+
+- `?motion=reduce` on any URL takes the reduced-motion path, for browsers that can't emulate it.
+- `scripts/audit.js`: paste into the console on any page. Checks worst-case contrast of text over every photo scrim, one `h1`, landmarks, horizontal overflow, 48px targets and alt text.
+- `CONFIRM.md` lists everything Kamelya still needs to supply.
+
+## Deploy
+
+Import the GitHub repo in Vercel (framework preset: Next.js). Every push to a branch gets a preview URL.

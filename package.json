@@ -7,7 +7,8 @@
     "prebuild": "node scripts/check-hero.mjs",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "confirm": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/confirm-md.mts"
   },
   "dependencies": {
     "gsap": "^3.13.0",

@@ -10,7 +10,7 @@ export function CallBlock() {
         </h2>
         <a
           href={`tel:${site.phone.tel}`}
-          className="mt-6 inline-block rounded-full text-[clamp(2.25rem,6vw,4rem)] font-medium leading-tight tracking-[-0.03em] underline decoration-2 underline-offset-[0.18em] hover:decoration-4"
+          className="mt-6 inline-flex min-h-[48px] items-center rounded-full text-[clamp(2.25rem,6vw,4rem)] font-medium leading-tight tracking-[-0.03em] underline decoration-2 underline-offset-[0.18em] hover:decoration-4"
         >
           {site.phone.display}
         </a>
