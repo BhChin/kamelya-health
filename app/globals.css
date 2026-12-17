@@ -1,0 +1,343 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Ground (Move 2 drives --ground later; static ivory until then)      */
+/* ------------------------------------------------------------------ */
+:root {
+  --ground: var(--ivory);
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-h: 64px;
+}
+
+html {
+  background: var(--ground);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--ground);
+  font-size: 20px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Mobile: keep content clear of the docked call bar. */
+@media (max-width: 767px) {
+  body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Focus: always visible                                               */
+/* ------------------------------------------------------------------ */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--amber);
+}
+
+/* ------------------------------------------------------------------ */
+/* Type + buttons                                                      */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .display {
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0 1.5rem;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-accent:hover {
+    background: #c22f15;
+  }
+  .btn-ink {
+    background: var(--ink);
+    color: var(--ivory);
+  }
+  .btn-ivory {
+    background: var(--ivory);
+    color: var(--ink);
+  }
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: 100;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Move 5: the pill that follows you                                   */
+/* Mobile (default): docked bottom bar. Desktop: floating top pill     */
+/* that compacts after the hero. CSS transitions only.                 */
+/* ------------------------------------------------------------------ */
+.nav {
+  position: fixed;
+  z-index: 50;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+.nav-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--ivory);
+}
+.nav-brand,
+.nav-links {
+  display: none;
+}
+.nav-call {
+  order: 1;
+  flex: 1 1 0;
+}
+.nav-callback {
+  order: 2;
+  flex: 1 1 0;
+}
+.nav-menu {
+  order: 3;
+}
+.nav-menu > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.nav-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.nav-menu-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.nav-menu-btn:hover {
+  background: rgb(251 246 238 / 0.12);
+}
+.nav-panel {
+  position: absolute;
+  right: 0;
+  left: 0;
+  bottom: calc(100% + 8px);
+  padding: 12px;
+  border-radius: 28px;
+  background: var(--ink);
+}
+.nav-panel a {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 20px;
+}
+.nav-panel a:hover {
+  background: rgb(251 246 238 / 0.12);
+}
+
+@media (min-width: 768px) {
+  .nav {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 16px;
+    transform: translateX(-50%);
+    transition:
+      left 0.55s var(--ease-calm),
+      transform 0.55s var(--ease-calm);
+  }
+  .nav[data-compact] {
+    left: calc(100% - 16px);
+    transform: translateX(-100%);
+  }
+  .nav-pill {
+    gap: 4px;
+  }
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 14px 0 18px;
+    border-radius: 999px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 30rem;
+    padding: 4px;
+    margin: -4px 0;
+    overflow: hidden;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      max-width 0.55s var(--ease-calm),
+      opacity 0.35s 0.15s,
+      visibility 0s;
+  }
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .nav-links a:hover {
+    background: rgb(251 246 238 / 0.12);
+  }
+  .nav[data-compact] .nav-links {
+    max-width: 0;
+    padding: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      max-width 0.55s var(--ease-calm),
+      padding 0.55s,
+      opacity 0.2s,
+      visibility 0s 0.55s;
+  }
+  .nav-menu {
+    order: 0;
+  }
+  .nav-menu-btn {
+    width: auto;
+    max-width: 0;
+    min-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      max-width 0.55s var(--ease-calm),
+      opacity 0.3s,
+      visibility 0s 0.55s;
+  }
+  .nav-menu-btn > svg {
+    flex: none;
+    margin: 0 12px;
+  }
+  .nav[data-compact] .nav-menu-btn {
+    max-width: 48px;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      max-width 0.55s var(--ease-calm),
+      opacity 0.3s 0.2s,
+      visibility 0s;
+  }
+  .nav-call {
+    order: 0;
+    flex: none;
+  }
+  .nav-callback {
+    display: none;
+  }
+  .nav-panel {
+    left: auto;
+    bottom: auto;
+    top: calc(100% + 8px);
+    width: 18rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Move 1: the photo lives inside the word                             */
+/* `intro` is set on <html> by a pre-paint script only when JS runs,   */
+/* the viewport is >= 768px and motion is allowed. Without it, the     */
+/* finished hero renders as-is.                                        */
+/* ------------------------------------------------------------------ */
+.hero-intro {
+  display: none;
+}
+.intro .hero-intro {
+  display: block;
+}
+.intro .hero-ui {
+  opacity: 0;
+}
+.intro .hero-media {
+  transform: scale(1.12);
+}
+.hero-mask-text {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 15vw;
+  letter-spacing: -0.035em;
+}
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .intro .hero-intro {
+    display: none;
+  }
+  .intro .hero-ui {
+    opacity: 1;
+  }
+  .intro .hero-media {
+    transform: none;
+  }
+}
+
+/* The one allowed gradient: a scrim under white text on a photo. */
+.hero-scrim {
+  background: linear-gradient(
+    to top,
+    rgb(42 32 24 / 0.82) 0%,
+    rgb(42 32 24 / 0.7) 45%,
+    rgb(42 32 24 / 0.35) 75%,
+    rgb(42 32 24 / 0) 100%
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* <Confirm> outline (dev only)                                        */
+/* ------------------------------------------------------------------ */
+.confirm-outline {
+  outline: 2px dashed #ff00ff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
