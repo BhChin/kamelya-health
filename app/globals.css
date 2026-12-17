@@ -121,11 +121,27 @@ body {
 }
 .nav-call {
   order: 1;
-  flex: 1 1 0;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .nav-callback {
   order: 2;
-  flex: 1 1 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.nav-menu {
+  flex: none;
+}
+@media (max-width: 359px) {
+  .nav-pill {
+    gap: 6px;
+    padding: 6px;
+  }
+  .nav-call,
+  .nav-callback {
+    padding: 0 10px;
+    font-size: 17px;
+  }
 }
 .nav-menu {
   order: 3;
@@ -313,14 +329,16 @@ body {
   }
 }
 
-/* The one allowed gradient: a scrim under white text on a photo. */
+/* The one allowed gradient: a scrim under white text on a photo.
+   Sits 6rem above the hero text block (which has 8rem top padding), so the
+   headline always starts at >= 0.72 ink: 6.2:1 for white even over a white pixel. */
 .hero-scrim {
   background: linear-gradient(
-    to top,
-    rgb(42 32 24 / 0.82) 0%,
-    rgb(42 32 24 / 0.7) 45%,
-    rgb(42 32 24 / 0.35) 75%,
-    rgb(42 32 24 / 0) 100%
+    to bottom,
+    rgb(42 32 24 / 0) 0,
+    rgb(42 32 24 / 0.45) 6rem,
+    rgb(42 32 24 / 0.72) 13rem,
+    rgb(42 32 24 / 0.82) 100%
   );
 }
 

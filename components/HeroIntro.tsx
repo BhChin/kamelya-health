@@ -94,9 +94,12 @@ export function HeroIntro() {
 
         // Never hide the callback button behind the animation: focusing into
         // the hero jumps to the finished state.
+        // Deferred a frame so the browser's own focus scroll-into-view runs first.
         const onFocus = () => {
-          const st = tl.scrollTrigger;
-          if (st && st.progress < 1) window.scrollTo({ top: st.end, behavior: 'instant' as ScrollBehavior });
+          requestAnimationFrame(() => {
+            const st = tl.scrollTrigger;
+            if (st && st.progress < 1) window.scrollTo({ top: st.end, behavior: 'instant' as ScrollBehavior });
+          });
         };
         section.addEventListener('focusin', onFocus);
 

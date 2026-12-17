@@ -15,18 +15,18 @@ export function Hero() {
         <Photo name="hero" sizes="100vw" priority />
       </div>
 
-      <div aria-hidden="true" className="hero-ui hero-scrim pointer-events-none absolute inset-x-0 bottom-0 h-[78%] md:h-[62%]" />
-
       <HeroIntro />
 
       {/* Mobile wordmark: the nav is docked at the bottom on phones. */}
-      <p className="hero-ui absolute left-4 top-4 z-20 md:hidden">
+      <p className="hero-ui absolute left-4 top-4 z-30 md:hidden">
         <span className="inline-flex min-h-[44px] items-center rounded-full bg-ivory px-5 text-[20px] font-semibold tracking-[-0.02em]">
           {site.shortName}
         </span>
       </p>
 
       <div className="hero-ui relative z-20 mt-auto flex flex-col gap-6 px-4 pb-[104px] pt-32 md:flex-row md:items-end md:justify-between md:gap-10 md:px-10 md:pb-10">
+        {/* Scrim is anchored to the text block, so the headline sits on >= 72% ink wherever it wraps. */}
+        <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-x-0 -top-24 bottom-0 -z-10" />
         <h1 id="hero-title" className="display text-[clamp(3.25rem,11vw,11rem)] text-white">
           Heal at home.
         </h1>

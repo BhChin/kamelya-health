@@ -24,8 +24,9 @@ export const viewport: Viewport = {
  * Runs before first paint. Opts the page into the Move 1 intro only when JS is
  * running, the viewport is >= 768px and motion is allowed. If the intro script
  * has not taken over within 4s, the class is dropped and the finished hero shows.
+ * QA: `?motion=reduce` takes the reduced-motion path in browsers that can't emulate it.
  */
-const introGate = `(function(){try{var d=document.documentElement;if(matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches){d.classList.add('intro');setTimeout(function(){if(!d.dataset.introReady)d.classList.remove('intro')},4000)}}catch(e){}})();`;
+const introGate = `(function(){try{var d=document.documentElement;var qaReduce=/[?&]motion=reduce\\b/.test(location.search);if(qaReduce)d.classList.add('qa-reduce');if(!qaReduce&&matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches){d.classList.add('intro');setTimeout(function(){if(!d.dataset.introReady)d.classList.remove('intro')},4000)}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

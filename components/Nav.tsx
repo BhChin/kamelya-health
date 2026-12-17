@@ -32,10 +32,15 @@ export function Nav() {
   useEffect(() => {
     const sentinel = document.querySelector('[data-nav-sentinel]');
     if (!sentinel) return;
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry) return;
-      setCompact(!entry.isIntersecting && entry.boundingClientRect.top < 0);
-    });
+    // The huge bottom margin makes "intersecting" mean "not yet scrolled above
+    // the top edge", so jumps (keyboard End, anchor links) still flip the state.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        setCompact(!entry.isIntersecting);
+      },
+      { rootMargin: '0px 0px 1000000px 0px' },
+    );
     io.observe(sentinel);
     return () => io.disconnect();
   }, []);
