@@ -342,6 +342,171 @@ body {
   );
 }
 
+/* Scrim for text blocks on photos: the block gets pt-24 (6rem), so its text
+   always starts on >= 0.75 ink (white text 7:1 even over a white pixel). */
+.photo-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgb(42 32 24 / 0) 0,
+    rgb(42 32 24 / 0.5) 3rem,
+    rgb(42 32 24 / 0.75) 6rem,
+    rgb(42 32 24 / 0.85) 100%
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Petal corner: the lotus echo (top-right 120px)                      */
+/* ------------------------------------------------------------------ */
+.petal-card {
+  border-radius: 28px 88px 28px 28px;
+}
+.petal-photo {
+  border-radius: 32px 88px 32px 32px;
+}
+@media (min-width: 768px) {
+  .petal-card {
+    border-radius: 28px 120px 28px 28px;
+  }
+  .petal-photo {
+    border-radius: 32px 120px 32px 32px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Move 3: care cards. Mobile scroll-snap row; desktop three columns.  */
+/* ------------------------------------------------------------------ */
+.care-row {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 16px;
+  padding: 4px 16px 12px;
+  scrollbar-width: thin;
+}
+.care-item {
+  flex: none;
+  width: 82vw;
+  height: clamp(440px, 68svh, 600px);
+  scroll-snap-align: start;
+}
+@media (min-width: 768px) {
+  .care-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    overflow: visible;
+    padding: 0;
+  }
+  .care-item {
+    position: relative;
+    width: auto;
+    height: clamp(520px, 66vh, 700px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Move 4: the ribbon                                                  */
+/* ------------------------------------------------------------------ */
+.ribbon {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem 0 4.5rem;
+}
+.ribbon-track {
+  display: flex;
+  width: max-content;
+  animation: ribbon 60s linear infinite;
+}
+.ribbon:hover .ribbon-track,
+.ribbon:focus-within .ribbon-track,
+.ribbon[data-paused] .ribbon-track {
+  animation-play-state: paused;
+}
+.ribbon-copy {
+  display: flex;
+  flex: none;
+  font-size: 9vw;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.ribbon-item {
+  white-space: pre;
+}
+.ribbon-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+.ribbon-fill {
+  color: var(--accent);
+}
+.ribbon-toggle {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+}
+.ribbon-toggle:hover {
+  background: rgb(42 32 24 / 0.06);
+}
+@keyframes ribbon {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (min-width: 768px) {
+  .ribbon-toggle {
+    right: 40px;
+  }
+}
+/* Reduced motion: static, wrapped, centred. */
+@media (prefers-reduced-motion: reduce) {
+  .ribbon {
+    padding: 1.5rem 16px;
+  }
+  .ribbon-track {
+    width: auto;
+    animation: none;
+    justify-content: center;
+  }
+  .ribbon-copy {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: clamp(2.25rem, 6vw, 6rem);
+    text-align: center;
+  }
+  .ribbon-copy + .ribbon-copy,
+  .ribbon-toggle {
+    display: none;
+  }
+}
+.qa-reduce .ribbon {
+  padding: 1.5rem 16px;
+}
+.qa-reduce .ribbon-track {
+  width: auto;
+  animation: none;
+  justify-content: center;
+}
+.qa-reduce .ribbon-copy {
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: clamp(2.25rem, 6vw, 6rem);
+  text-align: center;
+}
+.qa-reduce .ribbon-copy + .ribbon-copy,
+.qa-reduce .ribbon-toggle {
+  display: none;
+}
+
 /* ------------------------------------------------------------------ */
 /* <Confirm> outline (dev only)                                        */
 /* ------------------------------------------------------------------ */

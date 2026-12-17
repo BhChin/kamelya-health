@@ -45,7 +45,11 @@ export type ImageKey =
   | 'videoPoster'
   | 'roleFamily'
   | 'rolePatient'
-  | 'roleReferrer';
+  | 'roleReferrer'
+  | 'woundCare'
+  | 'fallPrevention'
+  | 'careManagement'
+  | 'developmental';
 
 /** Alt text describes the scene in the approved mockup. Re-check against final photos. */
 export const images: Record<ImageKey, { file: string; alt: string }> = {
@@ -58,4 +62,9 @@ export const images: Record<ImageKey, { file: string; alt: string }> = {
   roleFamily: { file: 'role-family.jpg', alt: 'A family member sitting with an older relative.' },
   rolePatient: { file: 'role-patient.jpg', alt: 'A patient at home.' },
   roleReferrer: { file: 'role-referrer.jpg', alt: 'A clinician reviewing a referral.' },
+  // Care-page headers beyond the brief's image list: photos still needed (CONFIRM.md).
+  woundCare: { file: 'wound-care.jpg', alt: 'A nurse tending to a wound at home.' },
+  fallPrevention: { file: 'fall-prevention.jpg', alt: 'A therapist helping a patient move safely at home.' },
+  careManagement: { file: 'care-management.jpg', alt: 'A care manager talking with a family at home.' },
+  developmental: { file: 'developmental-disabilities.jpg', alt: 'A caregiver spending time with a client at home.' },
 };

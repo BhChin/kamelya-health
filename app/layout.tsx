@@ -30,7 +30,8 @@ const introGate = `(function(){try{var d=document.documentElement;var qaReduce=/
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={sans.variable}>
+    // suppressHydrationWarning: the pre-paint gate adds `intro` / `qa-reduce` to <html>.
+    <html lang="en" className={sans.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: introGate }} />
       </head>

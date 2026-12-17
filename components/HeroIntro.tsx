@@ -103,6 +103,11 @@ export function HeroIntro() {
         };
         section.addEventListener('focusin', onFocus);
 
+        // The pin adds a viewport of scroll after fonts load; re-measure every
+        // later trigger (care fan, ground drift) so they fire where they should.
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+
         return () => {
           section.removeEventListener('focusin', onFocus);
           ScrollTrigger.removeEventListener('refreshInit', layout);
