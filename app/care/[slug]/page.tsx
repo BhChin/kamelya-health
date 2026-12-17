@@ -6,7 +6,8 @@ import { Confirm, hasOrDev } from '@/lib/confirm';
 import { care, careSlugs, type CareSlug } from '@/content/care';
 import { site } from '@/content/site';
 
-type Params = { params: { slug: string } };
+// Next 15: route params arrive as a Promise.
+type Params = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
@@ -14,14 +15,16 @@ export function generateStaticParams() {
   return careSlugs.map((slug) => ({ slug }));
 }
 
-export function generateMetadata({ params }: Params): Metadata {
-  const page = care[params.slug as CareSlug];
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug } = await params;
+  const page = care[slug as CareSlug];
   if (!page) return {};
   return { title: `${page.title} at home | ${site.name}`, description: page.statement };
 }
 
-export default function CarePage({ params }: Params) {
-  const page = care[params.slug as CareSlug];
+export default async function CarePage({ params }: Params) {
+  const { slug } = await params;
+  const page = care[slug as CareSlug];
   if (!page) notFound();
 
   return (

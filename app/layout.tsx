@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Sans } from 'next/font/google';
 import { Nav } from '@/components/Nav';
@@ -29,7 +30,7 @@ export const viewport: Viewport = {
  */
 const introGate = `(function(){try{var d=document.documentElement;var qaReduce=/[?&]motion=reduce\\b/.test(location.search);if(qaReduce)d.classList.add('qa-reduce');if(!qaReduce&&matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches){d.classList.add('intro');setTimeout(function(){if(!d.dataset.introReady)d.classList.remove('intro')},4000)}}catch(e){}})();`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // suppressHydrationWarning: the pre-paint gate adds `intro` / `qa-reduce` to <html>.
     <html lang="en" className={sans.variable} suppressHydrationWarning>

@@ -1,6 +1,6 @@
 # Kamelya Home Health: Daylight
 
-Marketing site for Kamelya Home Health (La Mesa, CA). Next.js 14 App Router, TypeScript strict, Tailwind, GSAP + ScrollTrigger. No analytics, chat, or third-party form tools.
+Marketing site for Kamelya Home Health (La Mesa, CA). Next.js 15 App Router (React 19), TypeScript strict, Tailwind, GSAP + ScrollTrigger. No analytics, chat, or third-party form tools.
 
 ```bash
 npm install

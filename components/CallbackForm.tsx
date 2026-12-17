@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useEffect, useRef, type ReactNode } from 'react';
+import { useFormStatus } from 'react-dom';
 import { requestCallback } from '@/app/actions';
 import { roleOptions, timeOptions, type CallbackState } from '@/lib/callback';
 import { site } from '@/content/site';
@@ -27,7 +27,7 @@ type Props = {
  * errors inline, and never asks for medical details.
  */
 export function CallbackForm({ defaultRole, submitLabel = 'Request a call back' }: Props) {
-  const [state, action] = useFormState(requestCallback, initial);
+  const [state, action] = useActionState(requestCallback, initial);
   const statusRef = useRef<HTMLDivElement>(null);
   const v = state.values ?? {};
   const e = state.errors ?? {};
@@ -106,7 +106,7 @@ export function CallbackForm({ defaultRole, submitLabel = 'Request a call back' 
   );
 }
 
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
+function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
   return (
     <div>
       <label htmlFor={id} className="mb-2 block text-[20px] font-medium">

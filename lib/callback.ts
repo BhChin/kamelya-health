@@ -20,10 +20,8 @@ export const callbackSchema = z.object({
     .trim()
     .refine((v) => v.replace(/\D/g, '').length >= 10, 'Please enter a phone number with the area code.')
     .refine((v) => v.replace(/\D/g, '').length <= 15, 'That phone number looks too long.'),
-  role: z.enum(['family', 'patient', 'clinician'], { errorMap: () => ({ message: 'Please choose one.' }) }),
-  bestTime: z.enum(['morning', 'afternoon', 'evening', 'any'], {
-    errorMap: () => ({ message: 'Please choose a time.' }),
-  }),
+  role: z.enum(['family', 'patient', 'clinician'], { error: 'Please choose one.' }),
+  bestTime: z.enum(['morning', 'afternoon', 'evening', 'any'], { error: 'Please choose a time.' }),
 });
 
 export type CallbackField = keyof z.infer<typeof callbackSchema>;
