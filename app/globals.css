@@ -48,6 +48,55 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
+/* Form controls                                                       */
+/* ------------------------------------------------------------------ */
+.field-input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 20px;
+}
+.field-input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+.field-input:focus-visible {
+  outline-offset: 2px;
+}
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 22px 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-size: 20px;
+  cursor: pointer;
+}
+.choice-input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+.choice:has(.choice-input:checked) {
+  background: var(--ink);
+  color: var(--ivory);
+}
+.choice:has(.choice-input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.choice-input:focus-visible {
+  outline: none;
+}
+
+/* ------------------------------------------------------------------ */
 /* Who are you? Without JS, CSS :target drives it; with JS, RoleSwitch */
 /* adds .is-js and data-active / aria-current.                         */
 /* ------------------------------------------------------------------ */

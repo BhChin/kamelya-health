@@ -8,6 +8,15 @@ function isEmpty(children: ReactNode): boolean {
   return false;
 }
 
+/**
+ * Should a block built around an unconfirmed value render at all?
+ * Always in dev (so the gap is visible); in prod only once the value exists.
+ */
+export function hasOrDev(value: string | null | readonly unknown[]): boolean {
+  const present = Array.isArray(value) ? value.length > 0 : Boolean(value);
+  return present || isDev;
+}
+
 type ConfirmProps = {
   /** What needs confirming, e.g. "Office hours". Shown in dev and listed in CONFIRM.md. */
   note: string;

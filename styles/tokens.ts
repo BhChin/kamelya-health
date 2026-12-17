@@ -11,6 +11,7 @@ export const colors = {
   plum: '#894686', // sparing
   teal: '#11414B', // sparing
   amber: '#F4C36B', // highlights, chips, sun
+  error: '#A82A12', // form errors only: accent is 4.3:1 on ivory, too low for 18px text; this is 6.5:1
 } as const;
 
 /** Move 2: the page ground drifts through these four stops. */

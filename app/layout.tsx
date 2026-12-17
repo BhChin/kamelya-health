@@ -41,6 +41,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Nav />
+        {/* Phones: the nav is docked at the bottom, so the wordmark sits at the top of every page. */}
+        <a
+          href="/"
+          className="absolute left-4 top-4 z-30 inline-flex min-h-[48px] items-center rounded-full bg-ink px-5 text-[20px] font-semibold tracking-[-0.02em] text-ivory md:hidden"
+        >
+          {site.shortName}
+          <span className="sr-only"> Home Health, home page</span>
+        </a>
         <main id="main">{children}</main>
         <Footer />
       </body>

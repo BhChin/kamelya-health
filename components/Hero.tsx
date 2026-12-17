@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { Photo } from './Photo';
 import { HeroIntro } from './HeroIntro';
-import { site } from '@/content/site';
 
 /**
  * The finished hero is the server-rendered default: it is what no-JS,
@@ -17,12 +16,6 @@ export function Hero() {
 
       <HeroIntro />
 
-      {/* Mobile wordmark: the nav is docked at the bottom on phones. */}
-      <p className="hero-ui absolute left-4 top-4 z-30 md:hidden">
-        <span className="inline-flex min-h-[44px] items-center rounded-full bg-ivory px-5 text-[20px] font-semibold tracking-[-0.02em]">
-          {site.shortName}
-        </span>
-      </p>
 
       <div className="hero-ui relative z-20 mt-auto flex flex-col gap-6 px-4 pb-[104px] pt-32 md:flex-row md:items-end md:justify-between md:gap-10 md:px-10 md:pb-10">
         {/* Scrim is anchored to the text block, so the headline sits on >= 72% ink wherever it wraps. */}
