@@ -955,10 +955,15 @@ body {
   padding: 0.06em 0.06em 0.24em;
 }
 /* The word's shade (see .hero-shade): an ellipse of ink in the bottom-left
-   corner behind the word only, never a band across the photo. 0.32 held to 60%
-   is the least that passes every letter of all three words at 1440px and 390px. */
+   corner behind the word only, never a band across the photo. The photo is
+   drawn 1.12x as a screen enters and settles to 1x as it leaves; 0.42 held to
+   80% (the brief's ceiling) is the least that passes every letter of all three
+   words through that travel at 1440px and 390px, bar the full stop of
+   "Therapy." over the bright window once its photo is past 1.06x (2.4:1),
+   which the text-shadow carries. */
 .word-shade {
-  --shade: 0.32;
+  --shade: 0.42;
+  --hold: 80%;
   --rx: 110%; /* past the far end of the word, which spans 88vw on phones */
   --ry: 70%;
 }
