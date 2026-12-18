@@ -54,7 +54,8 @@ export function HeroIntro({ natural }: { natural: Size | null }) {
 
       text.style.fontSize = '100px';
       const len100 = text.getComputedTextLength();
-      const fs = Math.min((100 * W * 0.9) / len100, H * 0.55);
+      // The word spans 92vw at every width, so the photo reads inside the letters.
+      const fs = (100 * W * 0.92) / len100;
       text.style.fontSize = `${fs}px`;
       text.setAttribute('x', String(W / 2));
       text.setAttribute('y', String(H / 2 + fs * 0.34));

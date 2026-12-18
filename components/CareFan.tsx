@@ -3,7 +3,9 @@
 import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MOTION_DESKTOP, qaReduced } from '@/lib/motion';
+import { qaReduced } from '@/lib/motion';
+
+const MOTION_COLUMNS = '(min-width: 1100px) and (prefers-reduced-motion: no-preference)';
 
 /**
  * Move 3. Folds the three care cards into a closed bud (centre on top, outer
@@ -17,7 +19,7 @@ export function CareFan() {
     gsap.registerPlugin(ScrollTrigger);
 
     const mm = gsap.matchMedia();
-    mm.add(MOTION_DESKTOP, () => {
+    mm.add(MOTION_COLUMNS, () => {
       const items = Array.from(row.children) as HTMLElement[];
       const [left, centre, right] = items;
       if (!left || !centre || !right) return;

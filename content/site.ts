@@ -19,11 +19,11 @@ export const site = {
   hours: null as string | null,
   insurers: [] as string[],
   zips: [] as string[],
-  licence: null as string | null,
+  license: null as string | null,
   videoUrl: null as string | null,
 } as const;
 
-export type PendingKey = 'address' | 'fax' | 'hours' | 'insurers' | 'zips' | 'licence' | 'videoUrl';
+export type PendingKey = 'address' | 'fax' | 'hours' | 'insurers' | 'zips' | 'license' | 'videoUrl';
 
 /** Human notes for each CLIENT-CONFIRM field. Source for CONFIRM.md. */
 export const pending: Record<PendingKey, string> = {
@@ -32,7 +32,7 @@ export const pending: Record<PendingKey, string> = {
   hours: 'Office hours',
   insurers: 'Accepted insurers and payers',
   zips: 'ZIP codes / areas served in San Diego County',
-  licence: 'State licence and certification numbers',
+  license: 'State license and certification numbers',
   videoUrl: 'Testimonial video source URL and permission to embed',
 };
 
@@ -77,19 +77,21 @@ export const images: Record<ImageKey, {
     alt: 'A nurse in blue scrubs hands an older man his tablets in his living room.',
     position: '50% 30%',
     phonePosition: '20% 30%',
-    cardPosition: '22% 30%',
+    cardPosition: '80% 30%',
   },
   therapy: {
     file: 'therapy.jpg',
     alt: 'A therapist supports an older woman’s arm as she lifts a small hand weight.',
     position: '50% 30%',
     phonePosition: '70% 30%',
+    cardPosition: '70% 35%',
   },
   behavioral: {
     file: 'behavioral.jpg',
     alt: 'An older woman in a yellow top leans her head against a smiling clinician, who has an arm around her.',
     position: '50% 30%',
     phonePosition: '63% 30%',
+    cardPosition: '63% 30%',
   },
   pier: {
     file: 'pier.jpg',

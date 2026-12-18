@@ -11,7 +11,7 @@ In development these show with a magenta outline. In production, empty items are
 - [ ] **hours**: Office hours
 - [ ] **insurers**: Accepted insurers and payers
 - [ ] **zips**: ZIP codes / areas served in San Diego County
-- [ ] **licence**: State licence and certification numbers
+- [ ] **license**: State license and certification numbers
 - [ ] **videoUrl**: Testimonial video source URL and permission to embed
 
 ## Service pages (content/care.ts)
@@ -40,7 +40,7 @@ In development these show with a magenta outline. In production, empty items are
 - [ ] Basis for Kamelya's 'First in San Diego County' behavioral health claim (app/care/[slug]/page.tsx)
 - [ ] Office hours (components/Footer.tsx)
 - [ ] Referral fax number (app/refer/page.tsx)
-- [ ] State licence and certification numbers (components/Footer.tsx)
+- [ ] State license and certification numbers (components/Footer.tsx)
 - [ ] Step 2 line: what happens at the first visit (components/Steps.tsx)
 - [ ] Step 3 line: how care starts after the visit (components/Steps.tsx)
 - [ ] Street address (components/Footer.tsx)
@@ -50,7 +50,7 @@ In development these show with a magenta outline. In production, empty items are
 
 ## Photography
 
-- [ ] Confirm licence to reuse the existing stock photography on the new site.
+- [ ] Confirm license to reuse the existing stock photography on the new site.
 - [ ] A `hero.jpg` original at least 2400px wide would stay sharp on large screens (current file is 1920px; the build warns).
 - [ ] Approve the alt text written for each photo (`content/site.ts`).
 - [ ] `therapy.jpg` shows a clinic with equipment, not a home. Swap for an in-home therapy photo?

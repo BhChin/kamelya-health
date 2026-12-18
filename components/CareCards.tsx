@@ -24,7 +24,7 @@ const cards: Card[] = [
  */
 export function CareCards() {
   return (
-    <section id="care" aria-labelledby="care-title" className="py-16 md:px-10 md:py-28">
+    <section id="care" aria-labelledby="care-title" className="py-16 md:py-28 min-[1100px]:px-10">
       <h2 id="care-title" className="sr-only">
         Care at home
       </h2>
@@ -32,15 +32,15 @@ export function CareCards() {
         {cards.map((c) => (
           <li key={c.href} className="care-item">
             <Link href={c.href} className="petal-card relative block h-full overflow-hidden bg-ink text-white">
-              <Photo name={c.photo} sizes="(min-width: 768px) 32vw, 82vw" position={images[c.photo].cardPosition} />
-              {c.tag && (
-                <span className="absolute left-5 top-5 z-10 rounded-full bg-ivory px-4 py-2 text-[17px] font-medium text-ink">
-                  {c.tag}
-                </span>
-              )}
+              <Photo name={c.photo} sizes="(min-width: 1100px) 32vw, min(78vw, 420px)" position={images[c.photo].cardPosition} />
               <span className="absolute inset-x-0 bottom-0 isolate z-10 block px-6 pb-6 pt-24 md:px-7 md:pb-7">
                 <span aria-hidden="true" className="photo-scrim absolute inset-0 -z-10" />
-                <span className="display block text-[44px]">{c.title}</span>
+                {c.tag && (
+                  <span className="mb-4 inline-block rounded-full bg-ivory px-4 py-2 text-[17px] font-medium text-ink">
+                    {c.tag}
+                  </span>
+                )}
+                <span className="care-title display block">{c.title}</span>
                 <span className="mt-2 block text-[20px] leading-snug">{c.line}</span>
               </span>
             </Link>

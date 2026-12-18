@@ -485,11 +485,22 @@ body {
 }
 .care-item {
   flex: none;
-  width: 82vw;
-  height: clamp(440px, 68svh, 600px);
+  width: min(78vw, 420px);
+  /* Short enough that a two-person photo keeps both faces in a phone-width card. */
+  height: clamp(400px, 56svh, 560px);
   scroll-snap-align: start;
 }
+.care-title {
+  font-size: clamp(28px, 3.2vw, 44px);
+  overflow-wrap: anywhere;
+}
 @media (min-width: 768px) {
+  .care-row {
+    padding-inline: 40px;
+    scroll-padding-inline: 40px;
+  }
+}
+@media (min-width: 1100px) {
   .care-row {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

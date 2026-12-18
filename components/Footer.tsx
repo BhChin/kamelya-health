@@ -33,7 +33,7 @@ export function Footer() {
             <Fact label="Address" hideLabel value={site.address} note="Street address" />
             <Fact label="Hours" value={site.hours} note="Office hours" />
             <Fact label="Insurance" value={site.insurers.join(', ')} note="Accepted insurers and payers" />
-            <Fact label="Licence" value={site.licence} note="State licence and certification numbers" />
+            <Fact label="License" value={site.license} note="State license and certification numbers" />
           </dl>
         </div>
 
