@@ -96,7 +96,7 @@ export function Nav() {
             <MenuIcon />
             <span className="sr-only">Menu</span>
           </summary>
-          <div className="nav-panel">
+          <div className="nav-panel" data-lenis-prevent>
             <ul>
               {menuLinks.map((l) => (
                 <li key={l.href}>

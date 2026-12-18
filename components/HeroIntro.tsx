@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { heroZoom } from '@/lib/motion';
+import { SCRUB, SMOOTH_QUERY, jumpTo } from '@/lib/smooth';
 import type { Size } from '@/lib/image-size';
 
 const QUERY = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
@@ -68,10 +69,17 @@ export function HeroIntro({ natural }: { natural: Size | null }) {
       origin = { x: ox, y: oy, scale: Math.max(40, (2.4 * reach) / Math.max(stroke.width, 1)) };
     };
 
-    document.fonts.ready.then(() => {
+    // Initialise once the preloader has lifted, or at once when it is skipped
+    // (repeat visit, reduced motion) or has already gone.
+    const waitForPreloader = !root.classList.contains('no-preloader') && !!document.getElementById('preloader');
+
+    const init = () => document.fonts.ready.then(() => {
       if (cancelled) return;
 
-      mm.add(QUERY, () => {
+      mm.add({ on: QUERY, smooth: SMOOTH_QUERY }, (ctx) => {
+        if (!ctx.conditions?.on) return;
+        // Shorter catch-up while Lenis already smooths the wheel.
+        const scrub = ctx.conditions.smooth ? SCRUB.hero.smooth : SCRUB.hero.native;
         root.classList.add('intro');
         layout();
         ScrollTrigger.addEventListener('refreshInit', layout);
@@ -88,7 +96,7 @@ export function HeroIntro({ natural }: { natural: Size | null }) {
             start: 'top top',
             end: '+=100%', // exactly one viewport of scroll
             pin: true,
-            scrub: 0.6,
+            scrub,
             anticipatePin: 1,
             invalidateOnRefresh: true,
           },
@@ -111,7 +119,7 @@ export function HeroIntro({ natural }: { natural: Size | null }) {
         const onFocus = () => {
           requestAnimationFrame(() => {
             const st = tl.scrollTrigger;
-            if (st && st.progress < 1) window.scrollTo({ top: st.end, behavior: 'instant' as ScrollBehavior });
+            if (st && st.progress < 1) jumpTo(st.end);
           });
         };
         section.addEventListener('focusin', onFocus);
@@ -129,8 +137,12 @@ export function HeroIntro({ natural }: { natural: Size | null }) {
       });
     });
 
+    if (waitForPreloader) window.addEventListener('preloader:done', init, { once: true });
+    else init();
+
     return () => {
       cancelled = true;
+      window.removeEventListener('preloader:done', init);
       mm.revert();
     };
   }, [natural]);

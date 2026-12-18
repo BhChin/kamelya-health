@@ -4,12 +4,14 @@ import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { qaReduced } from '@/lib/motion';
+import { SCRUB, SMOOTH_QUERY, jumpTo } from '@/lib/smooth';
 
 const QUERY = '(min-width: 1100px) and (prefers-reduced-motion: no-preference)';
 
 /**
  * Opens the lotus on scroll: every petal starts at 0deg (stacked, centre on
- * top) and fans to its angle, scrub 0.8 over 60vh, no pin. Labels stay upright
+ * top) and fans to its angle over 60vh, no pin: scrub 0.8, or 0.3 while Lenis
+ * smooths the wheel. Labels stay upright
  * (counter-rotated) and fade in as the petals part. Keyboard users never wait:
  * focusing a petal scrolls to the open state.
  */
@@ -20,11 +22,13 @@ export function LotusMotion() {
     gsap.registerPlugin(ScrollTrigger);
 
     const mm = gsap.matchMedia();
-    mm.add(QUERY, () => {
+    mm.add({ on: QUERY, smooth: SMOOTH_QUERY }, (ctx) => {
+      if (!ctx.conditions?.on) return;
+      const scrub = ctx.conditions.smooth ? SCRUB.lotus.smooth : SCRUB.lotus.native;
       const items = Array.from(stage.querySelectorAll<HTMLElement>('.lotus-item'));
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: stage, start: 'top 85%', end: '+=60%', scrub: 0.8, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: stage, start: 'top 85%', end: '+=60%', scrub, invalidateOnRefresh: true },
       });
 
       items.forEach((item) => {
@@ -42,7 +46,7 @@ export function LotusMotion() {
       const onFocus = () => {
         requestAnimationFrame(() => {
           const st = tl.scrollTrigger;
-          if (st && st.progress < 1) window.scrollTo({ top: st.end, behavior: 'instant' as ScrollBehavior });
+          if (st && st.progress < 1) jumpTo(st.end);
         });
       };
       stage.addEventListener('focusin', onFocus);

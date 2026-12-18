@@ -28,7 +28,7 @@ export function CareCards() {
         Care at home
       </h2>
       <Lotus />
-      <ul data-care-row className="care-row">
+      <ul data-care-row data-lenis-prevent className="care-row">
         {cards.map((c) => (
           <li key={c.href} className="care-item">
             <Link href={c.href} className="petal-card relative block h-full overflow-hidden bg-ink text-white">

@@ -3,9 +3,12 @@ import type { Metadata, Viewport } from 'next';
 import { Instrument_Sans } from 'next/font/google';
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
+import { SmoothScroll } from '@/components/SmoothScroll';
+import { Preloader } from '@/components/Preloader';
 import { site } from '@/content/site';
 import { HERO_MAX_DRAW, HERO_ZOOM } from '@/lib/motion';
 import { jpegSize } from '@/lib/image-size';
+import 'lenis/dist/lenis.css';
 import './globals.css';
 
 const sans = Instrument_Sans({
@@ -39,14 +42,24 @@ const zoomGate = hero
 const introGate = `(function(){try{var d=document.documentElement;${zoomGate}`
   + `var qaReduce=/[?&]motion=reduce\\b/.test(location.search);if(qaReduce)d.classList.add('qa-reduce');if(!qaReduce&&matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches){d.classList.add('intro');setTimeout(function(){if(!d.dataset.introReady)d.classList.remove('intro')},4000)}}catch(e){}})();`;
 
+/**
+ * Runs before first paint. The preloader overlay is in the server HTML; this
+ * hides it (see `.no-preloader #preloader`) when it has already played this
+ * session or motion is reduced, so repeat visits never flash it.
+ */
+const preloaderGate = `(function(){try{var d=document.documentElement,s=false;try{s=sessionStorage.getItem('kamelya:preloaded')==='1'}catch(e){}`
+  + `if(s||matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]motion=reduce\\b/.test(location.search))d.classList.add('no-preloader')}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // suppressHydrationWarning: the pre-paint gate adds `intro` / `qa-reduce` to <html>.
+    // suppressHydrationWarning: the pre-paint gates add `intro` / `qa-reduce` / `no-preloader` to <html>.
     <html lang="en" className={sans.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: introGate }} />
+        <script dangerouslySetInnerHTML={{ __html: preloaderGate }} />
       </head>
       <body className="font-sans text-ink">
+        <Preloader />
         <a href="#main" className="skip-link btn btn-ink">
           Skip to content
         </a>
@@ -61,6 +74,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <main id="main">{children}</main>
         <Footer />
+        <SmoothScroll />
       </body>
     </html>
   );

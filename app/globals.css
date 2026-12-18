@@ -410,6 +410,34 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
+/* Preloader: "Bloom, then wipe". In the server HTML, above everything. */
+/* `no-preloader` is set on <html> pre-paint on repeat visits and under */
+/* reduced motion. If the script never runs, the failsafe hides the     */
+/* overlay after 3s so the site is never stuck behind it.               */
+/* ------------------------------------------------------------------ */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background: #fbf6ee;
+  border-radius: 0 0 32px 32px;
+  animation: preloader-failsafe 1ms linear 3s forwards;
+}
+.no-preloader #preloader {
+  display: none;
+}
+/* Hidden until the timeline has set the start states. */
+#preloader .preloader-layer {
+  visibility: hidden;
+}
+@keyframes preloader-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Move 1: the photo lives inside the word                             */
 /* `intro` is set on <html> by a pre-paint script only when JS runs,   */
 /* the viewport is >= 768px and motion is allowed. Without it, the     */
@@ -482,7 +510,7 @@ body {
 }
 /* Ink scrim at 0.5 from the top to just below the headline, then fading out.
    0.5 is the least that keeps white 96px+ type at 3:1 (AA large) even over a
-   pure white pixel: 3.18:1. */
+   pure white pixel: 3.16:1. */
 .depth-scrim {
   pointer-events: none;
   background: linear-gradient(
@@ -578,7 +606,7 @@ body {
   white-space: nowrap;
 }
 /* 0.5 ink from the bottom to 16px above the word, fading out above that:
-   the least that holds white 96px+ type at 3.18:1 over a pure white pixel. */
+   the least that holds white 96px+ type at 3.16:1 over a pure white pixel. */
 .word-scrim {
   --band: calc(var(--word-pad) + var(--word-fs) * 0.9 + 16px);
   pointer-events: none;
@@ -929,4 +957,10 @@ body {
 /* A petal whose photo is missing is a plain amber petal: no filename note. */
 .lotus-petal > div > span {
   display: none;
+}
+
+/* Anchor targets (sections, main) take focus for keyboard users after an
+   in-page jump; they are not controls, so no ring. */
+[tabindex='-1']:focus {
+  outline: none;
 }
