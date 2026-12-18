@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Photo } from './Photo';
-import { CareFan } from './CareFan';
+import { Lotus } from './Lotus';
 import { images, type ImageKey } from '@/content/site';
 
 type Card = { href: string; title: string; line: string; photo: ImageKey; tag?: string };
@@ -18,21 +18,21 @@ const cards: Card[] = [
 ];
 
 /**
- * Move 3: the lotus opens. Server-rendered as the open three-column row (the
- * no-JS / reduced-motion state); CareFan folds it into a bud and fans it open
- * once on desktop. Mobile is a scroll-snap row.
+ * Care at home. At >= 1100px the Bloom lotus of five petals; below that, a
+ * scroll-snap row of three cards (CSS swaps them; only one is ever displayed).
  */
 export function CareCards() {
   return (
-    <section id="care" aria-labelledby="care-title" className="py-16 md:py-28 min-[1100px]:px-10">
+    <section id="care" aria-labelledby="care-title" className="overflow-x-clip py-16 md:py-28">
       <h2 id="care-title" className="sr-only">
         Care at home
       </h2>
+      <Lotus />
       <ul data-care-row className="care-row">
         {cards.map((c) => (
           <li key={c.href} className="care-item">
             <Link href={c.href} className="petal-card relative block h-full overflow-hidden bg-ink text-white">
-              <Photo name={c.photo} sizes="(min-width: 1100px) 32vw, min(78vw, 420px)" position={images[c.photo].cardPosition} />
+              <Photo name={c.photo} sizes="min(78vw, 420px)" position={images[c.photo].cardPosition} decorative />
               <span className="absolute inset-x-0 bottom-0 isolate z-10 block px-6 pb-6 pt-24 md:px-7 md:pb-7">
                 <span aria-hidden="true" className="photo-scrim absolute inset-0 -z-10" />
                 {c.tag && (
@@ -47,7 +47,6 @@ export function CareCards() {
           </li>
         ))}
       </ul>
-      <CareFan />
     </section>
   );
 }
