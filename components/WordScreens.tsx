@@ -63,6 +63,7 @@ export function WordScreens() {
           aria-labelledby={s.id}
           className="word-screen"
           data-word-screen
+          data-cursor="View"
           data-word-at={s.topRight ? 'top-right' : undefined}
           style={
             {
@@ -88,7 +89,7 @@ export function WordScreens() {
           </Button>
         </section>
       ))}
-      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-3 px-4 pb-[calc(theme(spacing.16)+32px)] pt-16 md:px-10 md:pb-[calc(theme(spacing.24)+32px)] md:pt-24">
+      <div className="also-row relative flex flex-wrap items-center justify-center gap-x-3 gap-y-3 px-4 pb-[calc(theme(spacing.16)+32px)] pt-16 md:px-10 md:pb-[calc(theme(spacing.24)+32px)] md:pt-24">
         <p id="also-title" className="w-full text-center text-[20px] font-medium sm:mr-3 sm:w-auto">
           Also at home
         </p>

@@ -474,6 +474,10 @@ body {
   padding: 0 0.3em 0 0.2em;
   gap: 0.25em;
 }
+.call-number .btn-text {
+  display: block; /* not flex: SplitText's digit spans keep the space after the area code */
+  line-height: var(--btn-h);
+}
 .call-number .btn-phone-icon {
   width: 0.8em;
   height: 0.8em;
@@ -1178,4 +1182,71 @@ body {
    in-page jump; they are not controls, so no ring. */
 [tabindex='-1']:focus {
   outline: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Part 2 details: stacked word screens, steps rules, the ribbon driver, */
+/* the cursor label.                                                    */
+/* ------------------------------------------------------------------ */
+/* Each word screen sticks at the top so the next slides up and over it
+   (no pin, no added scroll length). Later screens have 32px top corners;
+   WordScreensMotion scales and rounds the one being covered. */
+.word-screen {
+  position: sticky;
+  top: 0;
+  background: var(--ground); /* the ground, not the screen behind, while a photo loads */
+}
+.word-screen + .word-screen {
+  border-radius: 32px 32px 0 0;
+}
+/* The "Also at home" row covers the last stuck screen, so it is opaque. */
+.also-row {
+  z-index: 1;
+  background: var(--ground);
+  border-radius: 32px 32px 0 0;
+}
+/* Steps: the rule between rows is an element so it can draw in. */
+.step-row {
+  position: relative;
+  border-top: 0;
+}
+.step-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: 0 50%;
+}
+/* With JS and motion the ticker moves the ribbon, not the keyframe. */
+.ribbon[data-js] .ribbon-track {
+  animation: none;
+  will-change: transform;
+}
+/* The call block's digits roll up behind the button's own label clip. */
+.call-digit {
+  display: inline-block;
+}
+/* The cursor label: never catches the pointer, scaled in from 0 by CursorLabel. */
+.cursor-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  margin: 16px 0 0 16px;
+  border-radius: 999px;
+  background: var(--ivory);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0);
+  transform-origin: 0 0;
 }

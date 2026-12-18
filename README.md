@@ -26,6 +26,8 @@ npm run confirm    # regenerates CONFIRM.md from the content files
 
 Every move renders a finished, static page first; motion is layered on only with JS and `prefers-reduced-motion: no-preference`. Nothing is pinned.
 
+Motion tokens live in `lib/motion.ts` (`ease`, `dur`, `stagger`, the `MOTION_ANY` / `MOTION_POINTER` gates) with CSS mirrors in `app/globals.css`. `components/ui/Button.tsx` is the one button (accent, ink, ivory, outline, phone, chip); `ButtonMotion`, `Reveals`, `CursorLabel` are mounted once in the layout. Word screens stack with CSS `position: sticky` (no pin, no added scroll length). Start states are set with `gsap.set`, never in CSS, so the page is complete without JavaScript.
+
 ## QA
 
 - `?motion=reduce` on any URL takes the reduced-motion path, for browsers that can't emulate it.

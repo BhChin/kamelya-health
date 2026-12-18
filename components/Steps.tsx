@@ -25,10 +25,15 @@ export function Steps() {
       <ol>
         {steps.map((s, i) => (
           <li key={s.title} className="step-row" data-step>
+            {i > 0 && <span aria-hidden="true" className="step-rule" />}
             <span aria-hidden="true" className="step-num text-[22px] font-medium tracking-[-0.02em]">
               {String(i + 1).padStart(2, '0')}
             </span>
-            <h3 className="display step-title">{s.title}</h3>
+            <h3 className="display step-title">
+              <span className="line-mask">
+                <span className="line-rise">{s.title}</span>
+              </span>
+            </h3>
             {s.line ? (
               <p className="step-line text-[20px] leading-snug text-mute">{s.line}</p>
             ) : (

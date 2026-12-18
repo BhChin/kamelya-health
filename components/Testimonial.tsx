@@ -20,7 +20,7 @@ export function Testimonial() {
         {TITLE}
       </h2>
       <Confirm note="Testimonial video source URL and permission to embed" as="div">
-        <div className="petal-photo relative mt-8 aspect-[4/5] overflow-hidden bg-ink sm:aspect-video md:mt-12" data-photo-reveal>
+        <div className="petal-photo relative mt-8 aspect-[4/5] overflow-hidden bg-ink sm:aspect-video md:mt-12" data-photo-reveal data-cursor="Play">
           <VideoFrame url={site.videoUrl} title={`${site.name}: ${TITLE}`}>
             <Photo name="videoPoster" sizes="(min-width: 768px) calc(100vw - 80px), calc(100vw - 32px)" />
           </VideoFrame>

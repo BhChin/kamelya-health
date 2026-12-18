@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { site } from '@/content/site';
 import { footerServices } from '@/content/care';
 import { Confirm } from '@/lib/confirm';
+import { FooterMotion } from './FooterMotion';
 
 /** A footer fact. Unconfirmed: outlined in dev, whole row omitted in production. */
 function Fact({ label, value, note, hideLabel }: { label: string; value: string | null; note: string; hideLabel?: boolean }) {
@@ -21,7 +22,7 @@ export function Footer() {
     <footer className="on-dark mt-12 bg-ink px-4 pb-12 pt-16 text-ivory md:px-10 md:pt-20">
       <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="max-w-[26ch] text-[clamp(1.5rem,2.4vw,2rem)] font-medium leading-tight tracking-[-0.02em]">
+          <p className="max-w-[26ch] text-[clamp(1.5rem,2.4vw,2rem)] font-medium leading-tight tracking-[-0.02em]" data-footer-mark>
             {site.name}, {site.city}. {site.ownership} since {site.since}.
           </p>
           <p className="mt-6">
@@ -74,6 +75,7 @@ export function Footer() {
       <p className="mt-16 text-[17px] text-ivory/70">
         © {new Date().getFullYear()} {site.name}
       </p>
+      <FooterMotion />
     </footer>
   );
 }

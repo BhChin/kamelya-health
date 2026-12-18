@@ -8,6 +8,7 @@ import { Preloader } from '@/components/Preloader';
 import { Button } from '@/components/ui/Button';
 import { ButtonMotion } from '@/components/ui/ButtonMotion';
 import { Reveals } from '@/components/Reveals';
+import { CursorLabel } from '@/components/CursorLabel';
 import { site } from '@/content/site';
 import 'lenis/dist/lenis.css';
 import './globals.css';
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SmoothScroll />
         <ButtonMotion />
         <Reveals />
+        <CursorLabel />
       </body>
     </html>
   );
