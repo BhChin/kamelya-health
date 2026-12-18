@@ -105,14 +105,12 @@ body {
 /* Who are you? Without JS, CSS :target drives it; with JS, RoleSwitch */
 /* adds .is-js and data-active / aria-current.                         */
 /* ------------------------------------------------------------------ */
-.role-pill {
+.btn.role-pill {
+  --btn-h: 60px;
   min-height: 64px;
   padding: 0 28px;
   font-size: clamp(20px, 2vw, 26px);
   letter-spacing: -0.01em;
-}
-.role-pill {
-  --btn-h: 60px;
 }
 .role-panel {
   display: none;
@@ -129,6 +127,27 @@ body {
 .roles.is-js .role-pill[aria-current='true'] {
   background: var(--ivory);
   color: var(--plum);
+}
+/* With JS the active background is one ivory pill that slides between the
+   pills; the pill's own colour change is instant so the two stay in step. */
+.role-pill {
+  position: relative;
+  z-index: 1;
+  transition: color 0.3s var(--ease-soft);
+}
+.roles.is-js .role-pill[aria-current='true'] {
+  background: transparent;
+}
+.role-ind {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-radius: 999px;
+  background: var(--ivory);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ------------------------------------------------------------------ */
@@ -176,212 +195,6 @@ body {
     letter-spacing: -0.035em;
     line-height: 0.95;
   }
-  /* Button system (components/ui/Button.tsx). Colours per variant:
-     --btn-bg / --btn-fg at rest, --btn-fill / --btn-fill-fg once the fill has
-     bloomed (the trailing circle's colours). Hover effects are CSS; the
-     magnetic pull and press are in ButtonMotion. Under reduced motion only the
-     colour change stays. */
-  .btn {
-    --btn-bg: var(--accent);
-    --btn-fg: #fff;
-    --btn-fill: var(--ivory);
-    --btn-fill-fg: var(--ink);
-    --btn-ring: var(--accent);
-    --btn-h: 48px; /* the label slot: the roll moves exactly this far */
-    position: relative;
-    isolation: isolate;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    min-height: 48px;
-    padding: 0 0.375rem 0 1.5rem;
-    border-radius: 999px;
-    overflow: hidden;
-    background: var(--btn-bg);
-    color: var(--btn-fg);
-    font-weight: 500;
-    font-size: 18px;
-    line-height: 1;
-    white-space: nowrap;
-    -webkit-tap-highlight-color: transparent;
-    transition: color var(--dur-fast) var(--ease-soft);
-  }
-  .btn:focus-visible {
-    outline: 2px solid var(--btn-ring);
-    outline-offset: 3px;
-  }
-  .btn-fill {
-    position: absolute;
-    z-index: -1;
-    right: 0.375rem;
-    top: 50%;
-    width: 36px;
-    height: 36px;
-    margin-top: -18px;
-    border-radius: 999px;
-    background: var(--btn-fill);
-    transform: scale(0);
-    transition: transform 0.5s var(--ease-soft);
-    will-change: transform;
-  }
-  .btn-label {
-    display: block;
-    height: var(--btn-h);
-    overflow: hidden;
-  }
-  .btn-roll {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    transition: transform 0.5s var(--ease-soft);
-  }
-  .btn-text {
-    display: flex;
-    align-items: center;
-    height: var(--btn-h);
-    line-height: 1;
-  }
-  .btn-label:not(:has(.btn-roll)) {
-    display: inline-flex;
-    align-items: center;
-  }
-  .btn-text + .btn-text {
-    color: var(--btn-fill-fg);
-  }
-  .btn-circle {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    flex: none;
-    border-radius: 999px;
-    overflow: hidden;
-    background: var(--btn-fill);
-    color: var(--btn-fill-fg);
-    transition: background-color 0.5s var(--ease-soft), color 0.5s var(--ease-soft);
-  }
-  .btn-circle > svg {
-    grid-area: 1 / 1;
-    transition: transform 0.5s var(--ease-soft);
-  }
-  .btn-circle > svg + svg {
-    transform: translate(-130%, 130%);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .btn:hover .btn-fill {
-      transform: scale(24);
-    }
-    .btn:hover .btn-roll {
-      transform: translateY(-50%);
-    }
-    .btn:hover .btn-circle {
-      background: var(--btn-bg);
-      color: var(--btn-fg);
-    }
-    .btn:hover .btn-circle > svg:first-child {
-      transform: translate(130%, -130%);
-    }
-    .btn:hover .btn-circle > svg + svg {
-      transform: translate(0, 0);
-    }
-  }
-
-  /* Variants. */
-  .btn-ink {
-    --btn-bg: var(--ink);
-    --btn-fg: var(--ivory);
-    --btn-fill: var(--ivory);
-    --btn-fill-fg: var(--ink);
-    --btn-ring: var(--ink);
-  }
-  .btn-ivory {
-    --btn-bg: var(--ivory);
-    --btn-fg: var(--ink);
-    --btn-fill: var(--ink);
-    --btn-fill-fg: var(--ivory);
-    --btn-ring: var(--ivory);
-  }
-  .btn-outline,
-  .btn-chip {
-    --btn-bg: transparent;
-    --btn-fg: currentColor;
-    --btn-fill: var(--ink);
-    --btn-fill-fg: var(--ivory);
-    --btn-ring: currentColor;
-    padding: 0 1.25rem;
-    border: 1.5px solid currentColor;
-  }
-  .btn-outline .btn-fill,
-  .btn-chip .btn-fill {
-    inset: 0;
-    width: auto;
-    height: auto;
-    margin: 0;
-    border-radius: 0;
-    transform: scaleY(0);
-    transform-origin: 50% 100%;
-  }
-  .btn-chip {
-    border-width: 2px;
-  }
-  .on-dark .btn-outline,
-  .on-dark .btn-chip {
-    --btn-fill: var(--ivory);
-    --btn-fill-fg: var(--ink);
-  }
-  .btn-phone {
-    gap: 0.5rem;
-    padding: 0 1.25rem 0 1rem;
-  }
-  .btn-phone .btn-fill {
-    inset: 0;
-    width: auto;
-    height: auto;
-    margin: 0;
-    border-radius: 0;
-    transform: scaleY(0);
-    transform-origin: 50% 100%;
-  }
-  .btn-phone-icon {
-    flex: none;
-    transform-origin: 50% 50%;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .btn-outline:hover .btn-fill,
-    .btn-chip:hover .btn-fill,
-    .btn-phone:hover .btn-fill {
-      transform: scaleY(1);
-    }
-    .btn-phone:hover .btn-phone-icon {
-      animation: ring 0.5s var(--ease-soft) both;
-    }
-  }
-  @keyframes ring {
-    0% { transform: rotate(0); }
-    30% { transform: rotate(-12deg); }
-    60% { transform: rotate(10deg); }
-    85% { transform: rotate(-6deg); }
-    100% { transform: rotate(0); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .btn-fill,
-    .btn-roll,
-    .btn-circle,
-    .btn-circle > svg {
-      transition: none;
-    }
-    .btn-phone:hover .btn-phone-icon {
-      animation: none;
-    }
-    .btn:hover .btn-roll {
-      transform: none;
-    }
-    .btn:hover .btn-text + .btn-text {
-      color: var(--btn-fg);
-    }
-  }
   .skip-link {
     position: absolute;
     left: 1rem;
@@ -392,6 +205,216 @@ body {
     top: 1rem;
   }
 }
+
+/* Outside @layer components on purpose: Tailwind drops layered classes it does
+   not find literally in the source, and Button.tsx builds `btn-${variant}`. */
+/* Button system (components/ui/Button.tsx). Colours per variant:
+   --btn-bg / --btn-fg at rest, --btn-fill / --btn-fill-fg once the fill has
+   bloomed (the trailing circle's colours). Hover effects are CSS; the
+   magnetic pull and press are in ButtonMotion. Under reduced motion only the
+   colour change stays. */
+.btn {
+  --btn-bg: var(--accent);
+  --btn-fg: #fff;
+  --btn-fill: var(--ivory);
+  --btn-fill-fg: var(--ink);
+  --btn-ring: var(--accent);
+  --btn-h: 48px; /* the label slot: the roll moves exactly this far */
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0 0.375rem 0 1.5rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-fast) var(--ease-soft);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--btn-ring);
+  outline-offset: 3px;
+}
+.btn-fill {
+  position: absolute;
+  z-index: -1;
+  right: 0.375rem;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 999px;
+  background: var(--btn-fill);
+  transform: scale(0);
+  transition: transform 0.5s var(--ease-soft);
+  will-change: transform;
+}
+.btn-label {
+  display: block;
+  height: var(--btn-h);
+  overflow: hidden;
+}
+.btn-roll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.5s var(--ease-soft);
+}
+.btn-text {
+  display: flex;
+  align-items: center;
+  height: var(--btn-h);
+  line-height: 1;
+}
+.btn-label:not(:has(.btn-roll)) {
+  display: inline-flex;
+  align-items: center;
+}
+.btn-text + .btn-text {
+  color: var(--btn-fill-fg);
+}
+.btn-circle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--btn-fill);
+  color: var(--btn-fill-fg);
+  transition: background-color 0.5s var(--ease-soft), color 0.5s var(--ease-soft);
+}
+.btn-circle > svg {
+  grid-area: 1 / 1;
+  transition: transform 0.5s var(--ease-soft);
+}
+.btn-circle > svg + svg {
+  transform: translate(-130%, 130%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover .btn-fill {
+    transform: scale(24);
+  }
+  .btn:hover .btn-roll {
+    transform: translateY(-50%);
+  }
+  .btn:hover .btn-circle {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+  .btn:hover .btn-circle > svg:first-child {
+    transform: translate(130%, -130%);
+  }
+  .btn:hover .btn-circle > svg + svg {
+    transform: translate(0, 0);
+  }
+}
+
+/* Variants. */
+.btn-ink {
+  --btn-bg: var(--ink);
+  --btn-fg: var(--ivory);
+  --btn-fill: var(--ivory);
+  --btn-fill-fg: var(--ink);
+  --btn-ring: var(--ink);
+}
+.btn-ivory {
+  --btn-bg: var(--ivory);
+  --btn-fg: var(--ink);
+  --btn-fill: var(--ink);
+  --btn-fill-fg: var(--ivory);
+  --btn-ring: var(--ivory);
+}
+.btn-outline,
+.btn-chip {
+  --btn-bg: transparent;
+  --btn-fg: currentColor;
+  --btn-fill: var(--ink);
+  --btn-fill-fg: var(--ivory);
+  --btn-ring: currentColor;
+  padding: 0 1.25rem;
+  border: 1.5px solid currentColor;
+}
+.btn-outline .btn-fill,
+.btn-chip .btn-fill {
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+}
+.btn-chip {
+  border-width: 2px;
+}
+.on-dark .btn-outline,
+.on-dark .btn-chip {
+  --btn-fill: var(--ivory);
+  --btn-fill-fg: var(--ink);
+}
+.btn-phone {
+  gap: 0.5rem;
+  padding: 0 1.25rem 0 1rem;
+}
+.btn-phone .btn-fill {
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+}
+.btn-phone-icon {
+  flex: none;
+  transform-origin: 50% 50%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-outline:hover .btn-fill,
+  .btn-chip:hover .btn-fill,
+  .btn-phone:hover .btn-fill {
+    transform: scaleY(1);
+  }
+  .btn-phone:hover .btn-phone-icon {
+    animation: ring 0.5s var(--ease-soft) both;
+  }
+}
+@keyframes ring {
+  0% { transform: rotate(0); }
+  30% { transform: rotate(-12deg); }
+  60% { transform: rotate(10deg); }
+  85% { transform: rotate(-6deg); }
+  100% { transform: rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-fill,
+  .btn-roll,
+  .btn-circle,
+  .btn-circle > svg {
+    transition: none;
+  }
+  .btn-phone:hover .btn-phone-icon {
+    animation: none;
+  }
+  .btn:hover .btn-roll {
+    transform: none;
+  }
+  .btn:hover .btn-text + .btn-text {
+    color: var(--btn-fg);
+  }
+}
+
 
 /* ------------------------------------------------------------------ */
 /* The pill that follows you.                                          */
@@ -793,6 +816,24 @@ body {
 .line-rise {
   display: block;
   padding: 0.18em 0.08em;
+}
+/* SplitText line masks (components/Reveals.tsx): the line carries extra
+   bottom padding so descenders are not clipped at line-height 0.95; the mask's
+   negative margin gives it back, so the layout does not move. */
+.split-mask {
+  margin: 0 -0.08em -0.2em;
+}
+.split-line {
+  padding: 0 0.08em 0.2em;
+}
+/* Photos inside links grow a little under the pointer. */
+@media (hover: hover) and (pointer: fine) {
+  a > img.photo-pos {
+    transition: transform 0.8s var(--ease-soft);
+  }
+  a:hover > img.photo-pos {
+    transform: scale(1.04);
+  }
 }
 /* The one shade on the hero photo: a soft ellipse of ink anchored in the
    bottom-left corner, behind the headline only. It fades to nothing before the

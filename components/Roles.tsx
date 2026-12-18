@@ -43,7 +43,8 @@ export function Roles() {
         Who are you?
       </h2>
 
-      <ul className="mt-8 flex flex-wrap gap-3 md:mt-10">
+      <ul className="role-list relative mt-8 flex flex-wrap gap-3 md:mt-10">
+        <li aria-hidden="true" className="role-ind" />
         {roles.map((r) => (
           <li key={r.id}>
             <Button variant="chip" href={`#role-${r.id}`} data-role-pill={r.id} aria-controls={`role-${r.id}`} className="role-pill">
@@ -56,10 +57,10 @@ export function Roles() {
       <div className="mt-8 md:mt-12" aria-live="polite">
         {roles.map((r) => (
           <div key={r.id} id={`role-${r.id}`} data-role-panel={r.id} className="role-panel scroll-mt-28">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-photo md:aspect-[21/9]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-photo md:aspect-[21/9]" data-role-photo data-photo-reveal>
               <Photo name={r.photo} sizes="(min-width: 768px) calc(100vw - 80px), calc(100vw - 32px)" />
             </div>
-            <div className="mt-6 flex flex-col gap-6 md:mt-8 md:flex-row md:items-center md:justify-between">
+            <div className="mt-6 flex flex-col gap-6 md:mt-8 md:flex-row md:items-center md:justify-between" data-role-text>
               <p className="max-w-[30ch] text-[clamp(1.5rem,2.4vw,2rem)] font-medium leading-tight tracking-[-0.02em]">
                 {r.line}
               </p>
