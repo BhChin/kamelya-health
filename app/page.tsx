@@ -1,7 +1,6 @@
 import { Hero } from '@/components/Hero';
 import { Statement } from '@/components/Statement';
 import { Ribbon } from '@/components/Ribbon';
-import { CareCards } from '@/components/CareCards';
 import { WordScreens } from '@/components/WordScreens';
 import { Roles } from '@/components/Roles';
 import { Testimonial } from '@/components/Testimonial';
@@ -16,7 +15,6 @@ export default function Home() {
       <span data-nav-sentinel aria-hidden="true" className="block h-px" />
       <Statement />
       <Ribbon />
-      <CareCards />
       <WordScreens />
       <Roles />
       <Testimonial />

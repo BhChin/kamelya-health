@@ -10,10 +10,8 @@
 //  - interactive targets at least 48px tall (inline links inside text excluded)
 //  - every <img> and role="img" has alt text
 (() => {
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   // Must mirror app/globals.css. [offset from scrim top (px), alpha]
   const scrimStops = {
-    'photo-scrim': (h) => [[0, 0], [3 * rem, 0.5], [6 * rem, 0.75], [h, 0.85]],
     // Bloom depth hero: 0.5 from the top to word top + 1.9 x font size, then out over 14%.
     'depth-scrim': (h, scrim) => {
       const word = scrim.parentElement.querySelector('.depth-word');
@@ -23,6 +21,11 @@
     // Bloom word screens: 0.5 from the bottom to 16px above the word, then out over 20%.
     'word-scrim': (h, scrim) => {
       const cs = getComputedStyle(scrim.parentElement.querySelector('.word-screen-word'));
+      // A top-right word (landscape): 0.5 from the top to below its descenders instead.
+      if (getComputedStyle(scrim.parentElement).alignItems === 'flex-start') {
+        const top = parseFloat(cs.paddingTop) + parseFloat(cs.fontSize) * 1.2 + 16;
+        return [[0, 0.5], [top, 0.5], [top + 0.2 * h, 0]];
+      }
       const band = parseFloat(cs.paddingBottom) + parseFloat(cs.fontSize) * 0.9 + 16;
       return [[0, 0], [Math.max(0, h - band - 0.2 * h), 0], [h - band, 0.5], [h, 0.5]];
     },

@@ -10,7 +10,6 @@ export const SMOOTH_QUERY = '(pointer: fine) and (min-width: 1024px) and (prefer
 /** Scrub values (seconds of catch-up) with and without Lenis smoothing the wheel. */
 export const SCRUB = {
   hero: { native: 0.6, smooth: 0.3 },
-  lotus: { native: 0.8, smooth: 0.3 },
 } as const;
 
 let instance: Lenis | null = null;

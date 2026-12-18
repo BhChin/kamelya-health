@@ -1,4 +1,5 @@
 import { Confirm } from '@/lib/confirm';
+import { StepsMotion } from './StepsMotion';
 
 const steps: { title: string; line: string | null; note?: string }[] = [
   { title: 'Call.', line: 'The first conversation is free.' },
@@ -6,30 +7,39 @@ const steps: { title: string; line: string | null; note?: string }[] = [
   { title: 'Care begins.', line: null, note: 'Step 3 line: how care starts after the visit' },
 ];
 
-/** Bloom colour screen: amber with ink type (9.76:1); lines in mute (4.85:1). */
+/**
+ * Bloom colour screen: amber with ink type (9.76:1); lines in mute (4.85:1).
+ * Three full-width rows: number, giant title, one-line description, sharing a
+ * baseline from 768px and stacked below that. Height comes from the content.
+ */
 export function Steps() {
   return (
-    <section id="steps" aria-labelledby="steps-title" className="screen screen-amber px-4 py-24 md:px-10 md:py-36">
+    <section
+      id="steps"
+      aria-labelledby="steps-title"
+      className="screen screen-amber screen-fit px-4 py-[clamp(80px,10vw,140px)] md:px-10"
+    >
       <h2 id="steps-title" className="sr-only">
         How care starts
       </h2>
-      <ol className="grid gap-12 md:grid-cols-3 md:gap-10">
+      <ol>
         {steps.map((s, i) => (
-          <li key={s.title}>
-            <span aria-hidden="true" className="block text-[28px] font-medium tracking-[-0.02em] text-ink">
+          <li key={s.title} className="step-row" data-step>
+            <span aria-hidden="true" className="step-num text-[22px] font-medium tracking-[-0.02em]">
               {String(i + 1).padStart(2, '0')}
             </span>
-            <h3 className="display mt-3 text-[clamp(2.75rem,4vw,3.25rem)]">{s.title}</h3>
+            <h3 className="display step-title">{s.title}</h3>
             {s.line ? (
-              <p className="mt-4 max-w-[24ch] text-[20px] leading-snug text-mute">{s.line}</p>
+              <p className="step-line text-[20px] leading-snug text-mute">{s.line}</p>
             ) : (
-              <Confirm note={s.note ?? 'Step line'} as="p">
-                {null}
-              </Confirm>
+              <span className="step-line text-[20px] leading-snug text-mute">
+                <Confirm note={s.note ?? 'Step line'}>{null}</Confirm>
+              </span>
             )}
           </li>
         ))}
       </ol>
+      <StepsMotion />
     </section>
   );
 }

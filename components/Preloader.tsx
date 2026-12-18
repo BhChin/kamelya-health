@@ -8,9 +8,11 @@ import { getLenis } from '@/lib/smooth';
 
 const SESSION_KEY = 'kamelya:preloaded';
 const ORIGIN = '455 470'; // every lotus petal grows from this point
-const WIPES = ['#FAA21B', '#F16522', '#ED4023', '#8A4A8C']; // amber, orange, red, plum
+const WIPE = '#F8E6D2'; // soft peach: 1.13:1 against the ivory ground
 const WIPE_PETAL = 'M0 -100 C60 -40 60 50 0 100 C-60 50 -60 -40 0 -100Z';
-const HERO_WAIT_MS = 1200; // longest extra hold on plum while hero.jpg loads
+const HERO_WAIT_MS = 1200; // longest extra hold on peach while the hero gets ready
+const WIPE_AT = 1.05; // bloom 0.90 + hold 0.15
+const REVEAL_AT = 1.75;
 
 // [petal id, starting rotation, start time]
 const BLOOM: ReadonlyArray<readonly [string, number, number]> = [
@@ -27,8 +29,14 @@ const BLOOM: ReadonlyArray<readonly [string, number, number]> = [
 const coverScale = () => Math.hypot(window.innerWidth, window.innerHeight) / 45;
 
 /**
- * "Bloom, then wipe": the lotus blooms petal by petal, four petal-shaped colour
- * wipes fill the screen, and the overlay lifts away to reveal the page.
+ * "Bloom, then wipe": the lotus blooms petal by petal on ivory, one soft peach
+ * petal-shaped wipe fills the screen, and the overlay lifts away to reveal the
+ * page. About 2.3s.
+ *
+ * Hard rules (photosensitivity, WCAG 2.3.1): at most one full-screen colour
+ * change; consecutive full-screen states within about 1.3:1 of each other; no
+ * saturated red, orange or purple at full-screen size; no strobing, pulsing or
+ * repeated scale bounces.
  *
  * Once per session. The overlay is in the server HTML; a pre-paint script in
  * <head> puts `no-preloader` on <html> on repeat visits and under reduced
@@ -54,7 +62,6 @@ export function Preloader() {
     let finished = false;
     let holdTimer = 0;
     let heroImg: HTMLImageElement | null = null;
-    let resume = () => {};
 
     const unlock = () => {
       html.style.overflow = '';
@@ -72,7 +79,6 @@ export function Preloader() {
       setDone(true);
       unlock();
       window.dispatchEvent(new Event('preloader:done'));
-      ScrollTrigger.refresh();
     };
 
     // The CSS failsafe already hid the overlay (this script arrived very late).
@@ -85,8 +91,7 @@ export function Preloader() {
 
     const petal = (id: string) => mark.querySelector<SVGPathElement>(`#${id}`);
     const top = petal('petal-top');
-    const filled = BLOOM.map(([id]) => petal(id)).filter((p): p is SVGPathElement => !!p && p !== top);
-    const wipes = Array.from(el.querySelectorAll<SVGPathElement>('[data-wipe]'));
+    const wipe = el.querySelector<SVGPathElement>('[data-wipe]');
 
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: finish });
 
@@ -106,61 +111,65 @@ export function Preloader() {
       );
     });
 
-    // B. Hold, 0.90 to 1.00
+    // B. Hold, 0.90 to 1.05
 
-    // C. Wipes, 1.00 to 1.70; the mark turns white so it stays visible on the colours.
-    const wipeTweens = wipes.map((w) =>
-      gsap.fromTo(
-        w,
-        { scale: 0, rotation: -14, svgOrigin: '0 0' },
-        { scale: coverScale, rotation: 0, svgOrigin: '0 0', duration: 0.4, ease: 'power2.inOut' },
-      ),
+    // C. The one wipe, 1.05 to 1.75; the lotus keeps its colours and grows a little.
+    const wipeTween = gsap.fromTo(
+      wipe,
+      { scale: 0, rotation: -10, svgOrigin: '0 0' },
+      { scale: coverScale, rotation: 0, svgOrigin: '0 0', duration: 0.7, ease: 'power2.inOut' },
     );
-    wipeTweens.forEach((t, i) => tl.add(t, 1 + i * 0.1));
-    tl.to(filled, { fill: '#fff', duration: 0.25 }, 1);
-    if (top) tl.to(top, { stroke: '#fff', duration: 0.25 }, 1);
+    tl.add(wipeTween, WIPE_AT);
+    tl.fromTo(mark, { scale: 1 }, { scale: 1.1, transformOrigin: '50% 50%', duration: 0.7, ease: 'power2.inOut' }, WIPE_AT);
 
-    // Never hold the page hostage: wait on plum for the hero photo, but only so long.
-    tl.addPause(1.7, () => {
+    // The page is unlocked and re-measured under the cover, so nothing moves once it lifts.
+    const stopWaiting = () => {
+      window.clearTimeout(holdTimer);
+      window.removeEventListener('hero:ready', check);
+      heroImg?.removeEventListener('load', check);
+      heroImg?.removeEventListener('error', check);
+    };
+    const reveal = () => {
+      stopWaiting();
+      unlock();
+      ScrollTrigger.refresh();
+      tl.play();
+    };
+    // Ready when the hero photo has loaded and, where the intro runs, its pin exists.
+    function check() {
+      const imgReady = !heroImg || heroImg.complete;
+      const pinReady = !html.classList.contains('intro') || html.dataset.heroReady === '1';
+      if (imgReady && pinReady) reveal();
+    }
+
+    // Never hold the page hostage: wait on peach for the hero, but only so long.
+    tl.addPause(REVEAL_AT, () => {
       heroImg = document.querySelector<HTMLImageElement>('#hero .hero-media img');
-      if (!heroImg || heroImg.complete) {
-        tl.play();
-        return;
-      }
-      resume = () => {
-        window.clearTimeout(holdTimer);
-        heroImg?.removeEventListener('load', resume);
-        heroImg?.removeEventListener('error', resume);
-        tl.play();
-      };
-      heroImg.addEventListener('load', resume);
-      heroImg.addEventListener('error', resume);
-      holdTimer = window.setTimeout(resume, HERO_WAIT_MS);
+      window.addEventListener('hero:ready', check);
+      heroImg?.addEventListener('load', check);
+      heroImg?.addEventListener('error', check);
+      holdTimer = window.setTimeout(reveal, HERO_WAIT_MS);
+      check();
     });
 
-    // D. Reveal, 1.70 to 2.20: the overlay lifts and the white lotus rides up with it.
+    // D. Reveal, 1.75 to 2.35: the overlay lifts; the lotus fades over the last 0.25s.
     // The rounded trailing edge is only added now: at rest it would let the page show at the corners.
-    tl.set(el, { borderRadius: '0 0 32px 32px' }, 1.7);
-    tl.to(el, { yPercent: -100, duration: 0.5, ease: 'power3.inOut' }, 1.7);
-    tl.to(mark, { scale: 0.9, transformOrigin: '50% 50%', duration: 0.5, ease: 'power3.inOut' }, 1.7);
+    tl.set(el, { borderRadius: '0 0 32px 32px' }, REVEAL_AT);
+    tl.to(el, { yPercent: -100, duration: 0.6, ease: 'power3.inOut' }, REVEAL_AT);
+    tl.to(mark, { opacity: 0, duration: 0.25, ease: 'none' }, REVEAL_AT + 0.35);
 
     // Start states are set; show the layers the stylesheet kept hidden until now.
-    gsap.set([mark, ...wipes], { visibility: 'visible' });
+    gsap.set([mark, wipe], { visibility: 'visible' });
 
     const onResize = () => {
-      wipeTweens.forEach((t, i) => {
-        t.invalidate();
-        const w = wipes[i];
-        if (w && t.progress() === 1) gsap.set(w, { scale: coverScale(), svgOrigin: '0 0' });
-      });
+      wipeTween.invalidate();
+      if (wipeTween.progress() === 1) gsap.set(wipe, { scale: coverScale(), svgOrigin: '0 0' });
     };
     window.addEventListener('resize', onResize);
 
     return () => {
       window.removeEventListener('resize', onResize);
-      window.clearTimeout(holdTimer);
-      heroImg?.removeEventListener('load', resume);
-      heroImg?.removeEventListener('error', resume);
+      stopWaiting();
       tl.kill();
       if (!finished) unlock();
     };
@@ -170,14 +179,12 @@ export function Preloader() {
 
   return (
     <div id="preloader" ref={rootRef} aria-hidden="true">
-      {WIPES.map((colour) => (
-        <svg key={colour} className="preloader-layer absolute inset-0 h-full w-full" width="100%" height="100%">
-          {/* Origin at the centre of the screen; one user unit is one pixel. */}
-          <svg x="50%" y="50%" overflow="visible">
-            <path data-wipe d={WIPE_PETAL} fill={colour} />
-          </svg>
+      <svg className="preloader-layer absolute inset-0 h-full w-full" width="100%" height="100%">
+        {/* Origin at the centre of the screen; one user unit is one pixel. */}
+        <svg x="50%" y="50%" overflow="visible">
+          <path data-wipe d={WIPE_PETAL} fill={WIPE} />
         </svg>
-      ))}
+      </svg>
       <div className="absolute inset-0 grid place-items-center">
         <LotusMark ref={markRef} className="preloader-layer block h-auto w-[min(38vw,260px)]" />
       </div>

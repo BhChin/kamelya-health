@@ -55,8 +55,7 @@ export type ImageKey =
  * `alt` describes what is actually in each photo (written against the files in
  * public/images). `position` is the CSS object-position that keeps faces in frame.
  * A portrait crop of a wide two-person photo cannot keep both faces whole, so
- * `phonePosition` (full-bleed photos under 768px) and `cardPosition` (the
- * portrait care cards) re-centre on the main person.
+ * `phonePosition` (full-bleed photos under 768px) re-centres on the main person.
  * Entries whose file is missing render the amber placeholder until it is supplied.
  */
 export const images: Record<ImageKey, {
@@ -64,7 +63,6 @@ export const images: Record<ImageKey, {
   alt: string;
   position?: string;
   phonePosition?: string;
-  cardPosition?: string;
 }> = {
   hero: {
     file: 'hero.jpg',
@@ -77,21 +75,18 @@ export const images: Record<ImageKey, {
     alt: 'A nurse in blue scrubs hands an older man his tablets in his living room.',
     position: '50% 30%',
     phonePosition: '20% 30%',
-    cardPosition: '80% 30%',
   },
   therapy: {
     file: 'therapy.jpg',
     alt: 'A therapist supports an older woman’s arm as she lifts a small hand weight.',
     position: '50% 30%',
     phonePosition: '70% 30%',
-    cardPosition: '70% 35%',
   },
   behavioral: {
     file: 'behavioral.jpg',
     alt: 'An older woman in a yellow top leans her head against a smiling clinician, who has an arm around her.',
     position: '50% 30%',
     phonePosition: '63% 30%',
-    cardPosition: '63% 30%',
   },
   pier: {
     file: 'pier.jpg',

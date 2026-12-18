@@ -20,12 +20,11 @@ npm run confirm    # regenerates CONFIRM.md from the content files
 | `lib/confirm.tsx` | `<Confirm>` and `hasOrDev()`: magenta outline in dev, omitted when empty in prod |
 | `app/actions.ts` | Callback server action (validates and logs only; see TODO) |
 | `components/HeroIntro.tsx` | Move 1: photo through the letters, 100vh pin |
-| `components/CareFan.tsx` | Move 3: the lotus opens |
 | `components/Ribbon.tsx` | Move 4: outlined services ribbon |
 | `components/Nav.tsx` | Move 5: floating pill / mobile bottom bar |
 | `public/images/` | Photos go here; until then an amber placeholder renders with the filename |
 
-Every move renders a finished, static page first; motion is layered on only with JS, `prefers-reduced-motion: no-preference` and (for Moves 1 and 3) a viewport of at least 768px.
+Every move renders a finished, static page first; motion is layered on only with JS, `prefers-reduced-motion: no-preference` and (for Move 1) a viewport of at least 768px.
 
 ## QA
 

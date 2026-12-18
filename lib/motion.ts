@@ -9,7 +9,7 @@ export const MOTION_ANY = '(prefers-reduced-motion: no-preference)';
  * screens where object-cover is already enlarging it.
  */
 export const HERO_ZOOM = 1.12;
-export const HERO_MAX_DRAW = 1.25;
+export const HERO_MAX_DRAW = 2;
 
 /** Start scale for the hero media at this viewport. Same formula as the pre-paint gate. */
 export function heroZoom(vw: number, vh: number, natural: { width: number; height: number } | null): number {

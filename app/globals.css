@@ -159,6 +159,17 @@ body {
   background: var(--amber);
   color: var(--ink);
 }
+/* Height from content, not the 90vh floor. */
+.screen-fit {
+  min-height: 0;
+}
+/* Phones have no hero pin, so the screen after the hero would show its top 32px
+   in the first viewport; there it starts flush instead. */
+@media (max-width: 767px) {
+  #statement {
+    margin-top: 0;
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /* Type + buttons                                                      */
@@ -410,7 +421,7 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Preloader: "Bloom, then wipe". In the server HTML, above everything. */
+/* Preloader: bloom, then one soft wipe. In the server HTML, above all.  */
 /* `no-preloader` is set on <html> pre-paint on repeat visits and under */
 /* reduced motion. If the script never runs, the failsafe hides the     */
 /* overlay after 3s so the site is never stuck behind it.               */
@@ -442,6 +453,12 @@ body {
 /* the viewport is >= 768px and motion is allowed. Without it, the     */
 /* finished hero renders as-is.                                        */
 /* ------------------------------------------------------------------ */
+/* Exactly one viewport from first paint, so nothing below it can show before
+   (or move when) the Move 1 pin spacer arrives. */
+#hero {
+  height: 100vh;
+  height: 100svh;
+}
 .hero-intro {
   display: none;
 }
@@ -457,9 +474,9 @@ body {
 }
 .hero-mask-text {
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-weight: 500;
+  font-weight: 700;
   font-size: 15vw;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.05em;
 }
 @media (max-width: 767px), (prefers-reduced-motion: reduce) {
   .intro .hero-intro {
@@ -583,9 +600,10 @@ body {
 /* Bloom: one word per screen                                          */
 /* ------------------------------------------------------------------ */
 .word-screen {
-  /* clamp(96px, 20vw, 320px), except that under ~376px the 96px floor would
-     clip "Therapy." (3.73em wide), so it shrinks to fit the 16px inset. */
-  --word-fs: min(clamp(96px, 20vw, 320px), calc((100vw - 20px) / 3.75));
+  /* The word spans 88vw on phones and 70vw from 768px. --word-em is the word's
+     width in em (WordScreens.tsx); the svh cap keeps it on short, wide screens. */
+  --word-span: 88vw;
+  --word-fs: min(calc(var(--word-span) / var(--word-em)), 46svh);
   --word-pad: 104px; /* clears the pill below the word */
   position: relative;
   display: flex;
@@ -593,6 +611,20 @@ body {
   min-height: 100svh;
   overflow: hidden;
   color: #fff;
+}
+/* Portrait crop (WordScreens.tsx); the img inside carries the scrubbed scale. */
+.word-photo {
+  position: absolute;
+  inset: 0;
+}
+@media (orientation: portrait) {
+  .word-photo {
+    transform: scale(var(--zoom, 1));
+    transform-origin: var(--origin, 50% 50%);
+  }
+}
+.word-screen img {
+  will-change: transform;
 }
 .word-screen-word {
   position: relative;
@@ -604,8 +636,21 @@ body {
   letter-spacing: -0.04em;
   white-space: nowrap;
 }
-/* 0.5 ink from the bottom to 16px above the word, fading out above that:
-   the least that holds white 96px+ type at 3.16:1 over a pure white pixel. */
+/* The clipping mask the word rises from. The padding (cancelled by the margin)
+   keeps descenders and the first letter's overhang inside the clip. */
+.word-mask {
+  display: block;
+  overflow: hidden;
+  margin: -0.06em -0.06em -0.24em;
+}
+.word-rise {
+  display: block;
+  padding: 0.06em 0.06em 0.24em;
+}
+/* 0.5 ink from the bottom to 16px above the word, fading out above that: the
+   least that holds the white word at 3.16:1 (AA large) over a pure white pixel.
+   Measured against the real photos, the lightest pixel under any letter gives
+   3.22:1, and would need 0.48. */
 .word-scrim {
   --band: calc(var(--word-pad) + var(--word-fs) * 0.9 + 16px);
   pointer-events: none;
@@ -635,6 +680,7 @@ body {
 }
 @media (min-width: 768px) {
   .word-screen {
+    --word-span: 70vw;
     --word-pad: 120px;
   }
   .word-screen-word {
@@ -646,192 +692,90 @@ body {
   }
 }
 
-/* Scrim for text blocks on photos: the block gets pt-24 (6rem), so its text
-   always starts on >= 0.75 ink (white text 7:1 even over a white pixel). */
-.photo-scrim {
-  background: linear-gradient(
-    to bottom,
-    rgb(42 32 24 / 0) 0,
-    rgb(42 32 24 / 0.5) 3rem,
-    rgb(42 32 24 / 0.75) 6rem,
-    rgb(42 32 24 / 0.85) 100%
-  );
+/* Landscape, 768px and up: a screen whose faces fill the bottom left carries
+   its word top right instead (below the nav pill), 57vw wide so it starts to
+   the right of the face at top left. The scrim flips with it and also covers
+   the descenders. */
+@media (min-width: 768px) and (orientation: landscape) {
+  .word-screen[data-word-at='top-right'] {
+    --word-span: 57vw;
+    --word-top: 104px;
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+  .word-screen[data-word-at='top-right'] .word-screen-word {
+    padding: var(--word-top) 40px 0;
+  }
+  .word-screen[data-word-at='top-right'] .word-scrim {
+    --band: calc(var(--word-top) + var(--word-fs) * 1.2 + 16px);
+    background: linear-gradient(
+      to bottom,
+      rgb(42 32 24 / 0.5) 0,
+      rgb(42 32 24 / 0.5) var(--band),
+      rgb(42 32 24 / 0) calc(var(--band) + 20%)
+    );
+  }
+}
+
+/* "Also at home": one slim row of pill links under the word screens. */
+.also-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 500;
+  transition: background-color 0.2s, color 0.2s;
+}
+.also-pill:hover {
+  background: var(--ink);
+  color: var(--ivory);
+}
+
+/* The amber steps screen: three full-width rows, an ink rule between them. */
+.step-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(20px, 2.6vw, 40px) 0;
+  border-top: 1px solid var(--ink);
+}
+.step-row:first-child {
+  border-top: 0;
+}
+.step-title {
+  font-size: clamp(56px, 9vw, 150px);
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .step-row {
+    flex-direction: row;
+    align-items: baseline;
+    gap: clamp(20px, 2.5vw, 40px);
+  }
+  .step-num {
+    flex: none;
+    width: 2.5em;
+  }
+  .step-line {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: right;
+  }
 }
 
 /* ------------------------------------------------------------------ */
 /* Petal corner: the lotus echo (top-right 120px)                      */
 /* ------------------------------------------------------------------ */
-.petal-card {
-  border-radius: 28px 88px 28px 28px;
-}
 .petal-photo {
   border-radius: 32px 88px 32px 32px;
 }
 @media (min-width: 768px) {
-  .petal-card {
-    border-radius: 28px 120px 28px 28px;
-  }
   .petal-photo {
     border-radius: 32px 120px 32px 32px;
   }
-}
-
-/* ------------------------------------------------------------------ */
-/* Move 3: care cards. Mobile scroll-snap row; desktop three columns.  */
-/* ------------------------------------------------------------------ */
-.care-row {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 16px;
-  padding: 4px 16px 12px;
-  scrollbar-width: thin;
-}
-.care-item {
-  flex: none;
-  width: min(78vw, 420px);
-  /* Short enough that a two-person photo keeps both faces in a phone-width card. */
-  height: clamp(400px, 56svh, 560px);
-  scroll-snap-align: start;
-}
-.care-title {
-  font-size: clamp(28px, 3.2vw, 44px);
-  overflow-wrap: anywhere;
-}
-@media (min-width: 768px) {
-  .care-row {
-    padding-inline: 40px;
-    scroll-padding-inline: 40px;
-  }
-}
-/* ------------------------------------------------------------------ */
-/* Bloom: the lotus of people (>= 1100px). Rendered open; LotusMotion  */
-/* closes it to a bud and scrubs it open.                              */
-/* ------------------------------------------------------------------ */
-.lotus {
-  display: none;
-}
-@media (min-width: 1100px) {
-  .lotus {
-    display: block;
-  }
-  .care-row {
-    display: none;
-  }
-}
-.lotus-stage {
-  --pw: 22vw;
-  --ph: min(60vh, 46vw);
-  position: relative;
-  height: calc(var(--ph) + 40px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-/* li and a stay unpositioned and un-stacked, so every arm shares the stage's
-   stacking context: labels can sit above all five petals. */
-.lotus-link {
-  display: block;
-  outline: none;
-}
-.lotus-arm {
-  position: absolute;
-  left: calc(50% - var(--pw) / 2);
-  bottom: 0;
-  width: var(--pw);
-  height: var(--ph);
-  transform-origin: 50% 100%;
-  transform: rotate(var(--a));
-  z-index: var(--z);
-  pointer-events: none;
-}
-.lotus-lift {
-  position: absolute;
-  inset: 0;
-  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.lotus-petal,
-.lotus-ring {
-  position: absolute;
-  clip-path: var(--petal-shape);
-}
-.lotus-petal {
-  inset: 0;
-  overflow: hidden;
-  /* Amber, so a petal whose photo is still missing reads as a plain amber petal. */
-  background: #f4c36b;
-  pointer-events: auto;
-}
-/* Focus ring: the same petal polygon on a box 6px larger all round. */
-.lotus-ring {
-  inset: -6px;
-  background: #2a2018;
-  opacity: 0;
-}
-.lotus-link:focus-visible .lotus-ring {
-  opacity: 1;
-}
-.lotus-link:hover [data-petal],
-.lotus-link:focus-visible [data-petal] {
-  z-index: 10;
-}
-.lotus-link:hover .lotus-lift,
-.lotus-link:focus-visible .lotus-lift {
-  transform: translateY(-16px);
-}
-.lotus-label-arm {
-  z-index: 20;
-}
-.lotus-label-pos {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--ph) * 0.6);
-  width: max-content;
-  max-width: 16rem;
-  transform: translateX(-50%);
-}
-.lotus-label {
-  display: block;
-  padding: 10px 18px;
-  border-radius: 24px;
-  background: #fbf6ee;
-  color: #2a2018;
-  text-align: center;
-  transform: rotate(calc(-1 * var(--a)));
-  pointer-events: auto;
-  box-shadow: 0 1px 0 rgb(42 32 24 / 0.08);
-}
-.lotus-title {
-  display: block;
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.lotus-line {
-  display: block;
-  /* Adds nothing to the pill's width until it is shown. */
-  width: 0;
-  min-width: 100%;
-  max-height: 0;
-  overflow: hidden;
-  opacity: 0;
-  font-size: 17px;
-  line-height: 1.3;
-  transition: max-height 0.3s ease, opacity 0.2s ease, margin 0.3s ease;
-}
-.lotus-link:hover .lotus-line,
-.lotus-link:focus-visible .lotus-line {
-  width: auto;
-  min-width: 0;
-  max-height: 4.5em;
-  margin-top: 4px;
-  opacity: 1;
-}
-.lotus-link:hover .lotus-label,
-.lotus-link:focus-visible .lotus-label {
-  box-shadow: 0 0 0 3px #2a2018;
 }
 
 /* ------------------------------------------------------------------ */
@@ -953,11 +897,6 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
-/* A petal whose photo is missing is a plain amber petal: no filename note. */
-.lotus-petal > div > span {
-  display: none;
-}
-
 /* Anchor targets (sections, main) take focus for keyboard users after an
    in-page jump; they are not controls, so no ring. */
 [tabindex='-1']:focus {

@@ -26,18 +26,28 @@ const O_INDEX = WORD.indexOf('o'); // the "o" in "home"
 export function HeroIntro({ natural }: { natural: Size | null }) {
   const veilRef = useRef<SVGRectElement>(null);
   const groupRef = useRef<SVGGElement>(null);
+  const entranceRef = useRef<SVGGElement>(null);
   const textRef = useRef<SVGTextElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
     if (!root.classList.contains('intro')) return; // gate decided pre-paint
     root.dataset.introReady = '1';
+    // Tells the preloader the pin is in place (or will never be) and it may lift.
+    const ready = () => {
+      root.dataset.heroReady = '1';
+      window.dispatchEvent(new Event('hero:ready'));
+    };
 
     const section = document.getElementById('hero');
     const veil = veilRef.current;
     const group = groupRef.current;
     const text = textRef.current;
-    if (!section || !veil || !group || !text) return;
+    const entrance = entranceRef.current;
+    if (!section || !veil || !group || !text || !entrance) {
+      ready();
+      return;
+    }
 
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
@@ -69,11 +79,38 @@ export function HeroIntro({ natural }: { natural: Size | null }) {
       origin = { x: ox, y: oy, scale: Math.max(40, (2.4 * reach) / Math.max(stroke.width, 1)) };
     };
 
-    // Initialise once the preloader has lifted, or at once when it is skipped
-    // (repeat visit, reduced motion) or has already gone.
-    const waitForPreloader = !root.classList.contains('no-preloader') && !!document.getElementById('preloader');
+    // Move 0: a one-off entrance when the preloader lifts. The headline settles
+    // from 1.08 to 1 while the photo inside it drifts 2% left. It lives on its
+    // own <g> and on xPercent, so it never fights the scrubbed zoom below, and
+    // it snaps to its end state the moment you scroll.
+    const media = section.querySelector<HTMLElement>('.hero-media');
+    const preloading = !root.classList.contains('no-preloader') && !!document.getElementById('preloader');
+    const centre = () => `${window.innerWidth / 2} ${window.innerHeight / 2}`;
+    let entranceTl: gsap.core.Timeline | null = null;
+    const settle = () => {
+      window.removeEventListener('scroll', settle);
+      window.removeEventListener('preloader:done', enter);
+      entranceTl?.progress(1).kill();
+      entranceTl = null;
+      gsap.set(entrance, { clearProps: 'all' });
+      gsap.set(media, { xPercent: 0 });
+    };
+    function enter() {
+      entranceTl = gsap
+        .timeline({ defaults: { duration: 0.9, ease: 'power3.out' }, onComplete: settle })
+        .to(entrance, { scale: 1, svgOrigin: centre() }, 0)
+        .to(media, { xPercent: 0 }, 0);
+    }
+    if (preloading && window.matchMedia(QUERY).matches) {
+      gsap.set(entrance, { scale: 1.08, svgOrigin: centre() });
+      gsap.set(media, { xPercent: 2 });
+      window.addEventListener('preloader:done', enter, { once: true });
+      window.addEventListener('scroll', settle, { passive: true });
+    }
 
-    const init = () => document.fonts.ready.then(() => {
+    // The pin is created at once, under the preloader, so its spacer is already
+    // in the layout when the page is revealed.
+    document.fonts.ready.then(() => {
       if (cancelled) return;
 
       mm.add({ on: QUERY, smooth: SMOOTH_QUERY }, (ctx) => {
@@ -87,7 +124,6 @@ export function HeroIntro({ natural }: { natural: Size | null }) {
         const ui = section.querySelectorAll('.hero-ui');
         // The finished depth hero fades in (opacity only, so the scrims stay aligned with the cutout).
         const depth = section.querySelectorAll('.depth-word, .depth-scrim');
-        const media = section.querySelector('.hero-media');
 
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
@@ -125,7 +161,7 @@ export function HeroIntro({ natural }: { natural: Size | null }) {
         section.addEventListener('focusin', onFocus);
 
         // The pin adds a viewport of scroll after fonts load; re-measure every
-        // later trigger (care fan, ground drift) so they fire where they should.
+        // later trigger (word screens, steps) so they fire where they should.
         ScrollTrigger.sort();
         ScrollTrigger.refresh();
 
@@ -135,14 +171,12 @@ export function HeroIntro({ natural }: { natural: Size | null }) {
           root.classList.remove('intro');
         };
       });
+      ready();
     });
-
-    if (waitForPreloader) window.addEventListener('preloader:done', init, { once: true });
-    else init();
 
     return () => {
       cancelled = true;
-      window.removeEventListener('preloader:done', init);
+      settle();
       mm.revert();
     };
   }, [natural]);
@@ -153,10 +187,12 @@ export function HeroIntro({ natural }: { natural: Size | null }) {
         <defs>
           <mask id="hero-word-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
             <rect width="100%" height="100%" fill="white" />
-            <g ref={groupRef}>
-              <text ref={textRef} x="50%" y="58%" textAnchor="middle" fill="black" className="hero-mask-text">
-                {WORD}
-              </text>
+            <g ref={entranceRef}>
+              <g ref={groupRef}>
+                <text ref={textRef} x="50%" y="58%" textAnchor="middle" fill="black" className="hero-mask-text">
+                  {WORD}
+                </text>
+              </g>
             </g>
           </mask>
         </defs>
