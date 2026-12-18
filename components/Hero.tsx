@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { Photo } from './Photo';
 import { HeroIntro } from './HeroIntro';
+import { DepthCutout } from './DepthCutout';
 import { jpegSize } from '@/lib/image-size';
 import { images } from '@/content/site';
 
@@ -19,10 +20,12 @@ const CUTOUT = 'hero-cutout.webp';
  *   4. the cutout: the patient only, same box, object-fit and position as 1
  *   5. the same scrim masked to the cutout, so the patient is darkened exactly
  *      like the photo beneath him and no light fringe shows at his edges
- * 4 is a plain <img> with the very URL the mask in 5 uses: one download, so
- * the masked scrim can never paint before the cutout (a dark silhouette).
+ * 4 is a plain <img> with the very URL the mask in 5 uses (one download), and
+ * 5 only renders once 4 has loaded: see DepthCutout.
  * If the cutout fails to load, 4 and 5 render nothing and the headline simply
- * sits in front of the photo.
+ * sits in front of the photo. Phones (< 768px) get no depth at all: the patient
+ * fills the frame there and would hide most of the headline, so 4 and 5 are
+ * hidden and phones never download the cutout.
  */
 export function Hero() {
   const hero = images.hero;
@@ -50,19 +53,7 @@ export function Hero() {
             <span className="block">Heal at</span>
             <span className="block">home.</span>
           </p>
-          {hasCutout && (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element -- must share the mask's URL */}
-              <img
-                src={src}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-                className="depth-cutout photo-pos absolute inset-0 h-full w-full object-cover"
-              />
-              <div aria-hidden="true" className="depth-scrim depth-scrim-cutout absolute inset-0" />
-            </>
-          )}
+          {hasCutout && <DepthCutout src={src} />}
         </div>
 
         <HeroIntro natural={jpegSize('hero.jpg')} />
