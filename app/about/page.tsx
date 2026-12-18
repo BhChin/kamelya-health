@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { PhotoHeader } from '@/components/PhotoHeader';
 import { CallBlock } from '@/components/CallBlock';
 import { site } from '@/content/site';
 import { care, careSlugs } from '@/content/care';
+import { Button } from '@/components/ui/Button';
 
 export const metadata: Metadata = {
   title: `About | ${site.name}`,
@@ -31,9 +31,9 @@ export default function AboutPage() {
         <ul className="mt-8 flex flex-wrap gap-3">
           {careSlugs.map((slug) => (
             <li key={slug}>
-              <Link href={`/care/${slug}`} className="role-pill">
+              <Button variant="chip" href={`/care/${slug}`} className="role-pill">
                 {care[slug].title}
-              </Link>
+              </Button>
             </li>
           ))}
         </ul>

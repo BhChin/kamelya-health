@@ -21,14 +21,6 @@ export function PhoneIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-export function MenuIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...base} {...props}>
-      <path d="M4 8h16M4 16h16" />
-    </svg>
-  );
-}
-
 export function PauseIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} {...props}>

@@ -10,6 +10,7 @@
   --ground: var(--ivory);
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1); /* power3.inOut */
   --dur-fast: 250ms;
   --dur-base: 600ms;
   --nav-h: 64px;
@@ -393,11 +394,14 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Move 5: the pill that follows you                                   */
+/* The pill that follows you.                                          */
 /* Mobile (default): docked bottom bar. Desktop: floating top pill     */
-/* that compacts after the hero. CSS transitions only.                 */
+/* that compacts after the hero. Width and position move with CSS      */
+/* transitions; Nav.tsx drives the hover indicator and the menu panel. */
 /* ------------------------------------------------------------------ */
 .nav {
+  --nav-bg: rgb(42 32 24 / 0.88);
+  --nav-pill-h: 64px;
   position: fixed;
   z-index: 50;
   left: 12px;
@@ -406,13 +410,23 @@ body {
 }
 .nav-pill {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px;
   border-radius: 999px;
-  background: var(--ink);
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   color: var(--ivory);
+}
+/* While the menu is open the panel carries the surface, so the pill and
+   the panel read as one shape. */
+.nav-pill:has(.nav-menu[open]) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .nav-brand,
 .nav-links {
@@ -431,6 +445,7 @@ body {
 }
 /* The big number in the call block: a phone button at display size. */
 .call-number {
+  --btn-h: 1.3em;
   font-size: clamp(2.25rem, 6vw, 4rem);
   letter-spacing: -0.03em;
   padding: 0 0.3em 0 0.2em;
@@ -439,9 +454,6 @@ body {
 .call-number .btn-phone-icon {
   width: 0.8em;
   height: 0.8em;
-}
-.call-number {
-  --btn-h: 1.3em;
 }
 .nav-menu {
   flex: none;
@@ -483,14 +495,32 @@ body {
 .nav-menu-btn:hover {
   background: rgb(251 246 238 / 0.12);
 }
+/* Two lines that fold into an X. */
+.nav-burger path {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s var(--ease-soft);
+}
+.nav-menu[open] .nav-burger path:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+.nav-menu[open] .nav-burger path:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+/* The panel: the pill's own surface grown upward (phones) or downward
+   (desktop), sitting behind the pill's contents. Nav.tsx clips it to the
+   pill's height first and opens it from there. */
 .nav-panel {
   position: absolute;
+  z-index: -1;
   right: 0;
   left: 0;
-  bottom: calc(100% + 8px);
-  padding: 12px;
-  border-radius: 28px;
-  background: var(--ink);
+  bottom: 0;
+  padding: 12px 12px var(--nav-pill-h);
+  border-radius: 32px;
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 .nav-panel a {
   display: flex;
@@ -512,8 +542,8 @@ body {
     top: 16px;
     transform: translateX(-50%);
     transition:
-      left 0.55s var(--ease-calm),
-      transform 0.55s var(--ease-calm);
+      left 0.5s var(--ease-inout),
+      transform 0.5s var(--ease-inout);
   }
   .nav[data-compact] {
     left: calc(100% - 16px);
@@ -533,6 +563,7 @@ body {
     letter-spacing: -0.02em;
   }
   .nav-links {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 2px;
@@ -543,11 +574,15 @@ body {
     opacity: 1;
     visibility: visible;
     transition:
-      max-width 0.55s var(--ease-calm),
-      opacity 0.35s 0.15s,
+      max-width 0.5s var(--ease-inout),
+      opacity 0.3s 0.1s,
       visibility 0s;
   }
+  .nav-links > li {
+    transition: transform 0.5s var(--ease-inout);
+  }
   .nav-links a {
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 48px;
@@ -556,8 +591,17 @@ body {
     font-size: 18px;
     white-space: nowrap;
   }
-  .nav-links a:hover {
+  /* The hover indicator: one pill that slides between links (Nav.tsx). */
+  .nav-ind {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    height: 48px;
+    width: 0;
+    border-radius: 999px;
     background: rgb(251 246 238 / 0.12);
+    opacity: 0;
+    pointer-events: none;
   }
   .nav[data-compact] .nav-links {
     max-width: 0;
@@ -565,10 +609,13 @@ body {
     opacity: 0;
     visibility: hidden;
     transition:
-      max-width 0.55s var(--ease-calm),
-      padding 0.55s,
-      opacity 0.2s,
-      visibility 0s 0.55s;
+      max-width 0.5s var(--ease-inout),
+      padding 0.5s var(--ease-inout),
+      opacity 0.25s,
+      visibility 0s 0.5s;
+  }
+  .nav[data-compact] .nav-links > li {
+    transform: translateX(8px);
   }
   .nav-menu {
     order: 0;
@@ -580,22 +627,27 @@ body {
     opacity: 0;
     visibility: hidden;
     transition:
-      max-width 0.55s var(--ease-calm),
+      max-width 0.5s var(--ease-inout),
       opacity 0.3s,
-      visibility 0s 0.55s;
+      visibility 0s 0.5s;
   }
   .nav-menu-btn > svg {
     flex: none;
     margin: 0 12px;
+    transform: scale(0.6);
+    transition: transform 0.5s var(--ease-inout);
   }
   .nav[data-compact] .nav-menu-btn {
     max-width: 48px;
     opacity: 1;
     visibility: visible;
     transition:
-      max-width 0.55s var(--ease-calm),
+      max-width 0.5s var(--ease-inout),
       opacity 0.3s 0.2s,
       visibility 0s;
+  }
+  .nav[data-compact] .nav-menu-btn > svg {
+    transform: scale(1);
   }
   .nav-call {
     order: 0;
@@ -607,8 +659,62 @@ body {
   .nav-panel {
     left: auto;
     bottom: auto;
-    top: calc(100% + 8px);
+    top: 0;
     width: 18rem;
+    padding: var(--nav-pill-h) 12px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav,
+  .nav-links,
+  .nav-links > li,
+  .nav-menu-btn,
+  .nav-menu-btn > svg,
+  .nav-burger path {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Text links: the underline draws from the left on hover and leaves to */
+/* the right. Footer links also step 4px right.                         */
+/* ------------------------------------------------------------------ */
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  text-decoration: none;
+}
+.link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(50% - 0.8em);
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.4s var(--ease-soft);
+}
+.link:hover::after,
+.link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: 0 50%;
+}
+.link-footer {
+  transition: transform 0.4s var(--ease-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-footer:hover {
+    transform: translateX(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .link::after,
+  .link-footer {
+    transition: none;
   }
 }
 

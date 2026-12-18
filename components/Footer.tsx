@@ -44,7 +44,7 @@ export function Footer() {
           <ul className="mt-4 space-y-1">
             {footerServices.map((s) => (
               <li key={s.label}>
-                <Link href={s.href} className="inline-flex min-h-[48px] items-center text-[20px] hover:underline">
+                <Link href={s.href} className="link link-footer text-[20px]">
                   {s.label}
                 </Link>
               </li>
@@ -63,7 +63,7 @@ export function Footer() {
               { href: '/refer', label: 'Refer a patient' },
             ].map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="inline-flex min-h-[48px] items-center text-[20px] hover:underline">
+                <Link href={l.href} className="link link-footer text-[20px]">
                   {l.label}
                 </Link>
               </li>
