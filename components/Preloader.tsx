@@ -125,7 +125,6 @@ export function Preloader() {
     // The page is unlocked and re-measured under the cover, so nothing moves once it lifts.
     const stopWaiting = () => {
       window.clearTimeout(holdTimer);
-      window.removeEventListener('hero:ready', check);
       heroImg?.removeEventListener('load', check);
       heroImg?.removeEventListener('error', check);
     };
@@ -135,17 +134,14 @@ export function Preloader() {
       ScrollTrigger.refresh();
       tl.play();
     };
-    // Ready when the hero photo has loaded and, where the intro runs, its pin exists.
+    // Ready when the hero photo has loaded.
     function check() {
-      const imgReady = !heroImg || heroImg.complete;
-      const pinReady = !html.classList.contains('intro') || html.dataset.heroReady === '1';
-      if (imgReady && pinReady) reveal();
+      if (!heroImg || heroImg.complete) reveal();
     }
 
     // Never hold the page hostage: wait on peach for the hero, but only so long.
     tl.addPause(REVEAL_AT, () => {
-      heroImg = document.querySelector<HTMLImageElement>('#hero .hero-media img');
-      window.addEventListener('hero:ready', check);
+      heroImg = document.querySelector<HTMLImageElement>('#hero .hero-plate img');
       heroImg?.addEventListener('load', check);
       heroImg?.addEventListener('error', check);
       holdTimer = window.setTimeout(reveal, HERO_WAIT_MS);

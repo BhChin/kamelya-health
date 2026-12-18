@@ -42,7 +42,7 @@ export function SmoothScroll() {
       history.pushState(null, '', url.hash);
       lenis.scrollTo(target);
       // Focus moves at once (without scrolling) rather than in onComplete: a
-      // smooth scroll that crosses the hero pin can be cut short, and then
+      // smooth scroll the user interrupts can be cut short, and then
       // onComplete never fires and focus would be left behind.
       if (!target.matches('a[href], button, input, select, textarea, summary, [tabindex]')) target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });

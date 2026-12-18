@@ -163,12 +163,10 @@ body {
 .screen-fit {
   min-height: 0;
 }
-/* Phones have no hero pin, so the screen after the hero would show its top 32px
-   in the first viewport; there it starts flush instead. */
-@media (max-width: 767px) {
-  #statement {
-    margin-top: 0;
-  }
+/* The hero is exactly one viewport, so the screen after it starts flush: its
+   32px overlap would otherwise show as a strip in the first viewport. */
+#statement {
+  margin-top: 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -448,56 +446,18 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Move 1: the photo lives inside the word                             */
-/* `intro` is set on <html> by a pre-paint script only when JS runs,   */
-/* the viewport is >= 768px and motion is allowed. Without it, the     */
-/* finished hero renders as-is.                                        */
+/* Depth hero: the headline passes behind the patient.                 */
 /* ------------------------------------------------------------------ */
-/* Exactly one viewport from first paint, so nothing below it can show before
-   (or move when) the Move 1 pin spacer arrives. */
+/* Exactly one viewport from the first server-rendered paint. */
 #hero {
   height: 100vh;
   height: 100svh;
 }
-.hero-intro {
-  display: none;
-}
-.intro .hero-intro {
-  display: block;
-}
-.intro .hero-ui {
-  opacity: 0;
-}
-/* --hero-zoom is set pre-paint: 1.12, capped so the photo stays <= 1.25x natural size. */
-.intro .hero-media {
-  transform: scale(var(--hero-zoom, 1.12));
-}
-.hero-mask-text {
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 15vw;
-  letter-spacing: -0.05em;
-}
-@media (max-width: 767px), (prefers-reduced-motion: reduce) {
-  .intro .hero-intro {
-    display: none;
-  }
-  .intro .hero-ui {
-    opacity: 1;
-  }
-  .intro .hero-media {
-    transform: none;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Bloom depth hero: the headline passes behind the patient.           */
-/* ------------------------------------------------------------------ */
 /* The headline is anchored in the photo's own coordinates (the object-fit:
    cover rect, worked out with container units), so it meets the same spot on
    the patient at every viewport: line 1 tucks behind his shoulder, line 2
    sits in front of the cuff. */
-.hero-media {
+.hero-plate {
   container-type: size;
   --px: 0.6;
   --py: 0.2;
@@ -507,8 +467,6 @@ body {
   --fy: calc((100cqh - var(--fh)) * var(--py));
   --word-fs: clamp(96px, 17vw, 300px);
   --word-top: calc(var(--fy) + var(--fh) * 0.36);
-  /* The scrim holds full strength to just below the second line. */
-  --depth-band: calc(var(--word-top) + var(--word-fs) * 1.9);
 }
 .depth-word {
   position: absolute;
@@ -523,53 +481,57 @@ body {
   letter-spacing: -0.035em;
   white-space: nowrap;
   pointer-events: none;
+  text-shadow: 0 2px 40px rgb(42 32 24 / 0.28);
 }
-/* Ink scrim at 0.5 from the top to just below the headline, then fading out.
-   0.5 is the least that keeps white 96px+ type at 3:1 (AA large) even over a
-   pure white pixel: 3.16:1. */
-.depth-scrim {
+/* Each line rises out of its own clipping mask. The padding (cancelled by the
+   margin) keeps ascenders and the overhang of the first letter inside the clip. */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  margin: -0.18em -0.08em;
+}
+.line-rise {
+  display: block;
+  padding: 0.18em 0.08em;
+}
+/* The one shade on the hero photo: a soft ellipse of ink anchored in the
+   bottom-left corner, behind the headline only. It fades to nothing before the
+   horizontal centre of the image and well below the nurse's face, and the
+   patient's cutout sits above it, so neither face is ever dimmed. The
+   variables are read by scripts/audit.js, which measures every letter against
+   the real pixels: 0.42 held to 60% of the radius is the least that passes
+   "H", "e", "a", "l" and all of "home." at 1440px (the "a" and "t" of line 1
+   sit on the white shutters at the horizontal centre, where the shade is 0 by
+   design, and rely on the text shadow). */
+.hero-shade,
+.word-shade {
+  --shade: 0.42;
+  --hold: 60%;
+  --rx: 50%;
+  --ry: 100%;
+  --at: 0% 100%; /* --hold: full strength out to this much of the radius, then fading to 0 */
   pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgb(42 32 24 / 0.5) 0,
-    rgb(42 32 24 / 0.5) var(--depth-band),
-    rgb(42 32 24 / 0) calc(var(--depth-band) + 14%)
+  background: radial-gradient(
+    ellipse var(--rx) var(--ry) at var(--at),
+    rgb(42 32 24 / var(--shade)) 0,
+    rgb(42 32 24 / var(--shade)) var(--hold),
+    rgb(42 32 24 / 0) 100%
   );
 }
-.depth-scrim-cutout {
-  -webkit-mask-image: var(--cutout);
-  mask-image: var(--cutout);
-  -webkit-mask-size: cover;
-  mask-size: cover;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: var(--pos);
-  mask-position: var(--pos);
-}
 @media (max-width: 767px) {
-  .hero-media {
+  .hero-plate {
     --px: 0.72;
-  }
-  .hero-media {
     /* Just under the mobile wordmark pill. */
     --word-top: 76px;
   }
   .depth-word {
     left: 16px;
   }
-  .depth-scrim-cutout {
-    -webkit-mask-position: var(--pos-phone);
-    mask-position: var(--pos-phone);
-  }
-}
-.intro .depth-word,
-.intro .depth-scrim {
-  opacity: 0;
-}
-@media (max-width: 767px), (prefers-reduced-motion: reduce) {
-  .intro .depth-word,
-  .intro .depth-scrim {
-    opacity: 1;
+  /* Phones: the headline sits at the top left, so the shade anchors there. */
+  .hero-shade {
+    --ry: 70%;
+    --rx: 100%;
+    --at: 0% 0%;
   }
 }
 
@@ -647,19 +609,13 @@ body {
   display: block;
   padding: 0.06em 0.06em 0.24em;
 }
-/* 0.5 ink from the bottom to 16px above the word, fading out above that: the
-   least that holds the white word at 3.16:1 (AA large) over a pure white pixel.
-   Measured against the real photos, the lightest pixel under any letter gives
-   3.22:1, and would need 0.48. */
-.word-scrim {
-  --band: calc(var(--word-pad) + var(--word-fs) * 0.9 + 16px);
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    rgb(42 32 24 / 0.5) 0,
-    rgb(42 32 24 / 0.5) var(--band),
-    rgb(42 32 24 / 0) calc(var(--band) + 20%)
-  );
+/* The word's shade (see .hero-shade): an ellipse of ink in the bottom-left
+   corner behind the word only, never a band across the photo. 0.32 held to 60%
+   is the least that passes every letter of all three words at 1440px and 390px. */
+.word-shade {
+  --shade: 0.32;
+  --rx: 110%; /* past the far end of the word, which spans 88vw on phones */
+  --ry: 70%;
 }
 .word-screen-pill {
   position: absolute;
@@ -694,8 +650,7 @@ body {
 
 /* Landscape, 768px and up: a screen whose faces fill the bottom left carries
    its word top right instead (below the nav pill), 57vw wide so it starts to
-   the right of the face at top left. The scrim flips with it and also covers
-   the descenders. */
+   the right of the face at top left. The shade flips with it. */
 @media (min-width: 768px) and (orientation: landscape) {
   .word-screen[data-word-at='top-right'] {
     --word-span: 57vw;
@@ -706,14 +661,8 @@ body {
   .word-screen[data-word-at='top-right'] .word-screen-word {
     padding: var(--word-top) 40px 0;
   }
-  .word-screen[data-word-at='top-right'] .word-scrim {
-    --band: calc(var(--word-top) + var(--word-fs) * 1.2 + 16px);
-    background: linear-gradient(
-      to bottom,
-      rgb(42 32 24 / 0.5) 0,
-      rgb(42 32 24 / 0.5) var(--band),
-      rgb(42 32 24 / 0) calc(var(--band) + 20%)
-    );
+  .word-screen[data-word-at='top-right'] .word-shade {
+    --at: 100% 0%;
   }
 }
 

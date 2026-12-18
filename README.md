@@ -19,12 +19,12 @@ npm run confirm    # regenerates CONFIRM.md from the content files
 | `content/care.ts` | Service pages, ribbon and footer service lists |
 | `lib/confirm.tsx` | `<Confirm>` and `hasOrDev()`: magenta outline in dev, omitted when empty in prod |
 | `app/actions.ts` | Callback server action (validates and logs only; see TODO) |
-| `components/HeroIntro.tsx` | Move 1: photo through the letters, 100vh pin |
+| `components/Hero.tsx` | Depth hero: photo, local shade, giant headline, patient cutout; `HeroMotion.tsx` adds the entrance and scroll depth |
 | `components/Ribbon.tsx` | Move 4: outlined services ribbon |
 | `components/Nav.tsx` | Move 5: floating pill / mobile bottom bar |
 | `public/images/` | Photos go here; until then an amber placeholder renders with the filename |
 
-Every move renders a finished, static page first; motion is layered on only with JS, `prefers-reduced-motion: no-preference` and (for Move 1) a viewport of at least 768px.
+Every move renders a finished, static page first; motion is layered on only with JS and `prefers-reduced-motion: no-preference`. Nothing is pinned.
 
 ## QA
 

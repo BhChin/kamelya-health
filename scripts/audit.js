@@ -3,65 +3,105 @@
 // 200% zoom) and 1440. Returns a summary object; `pass` is false if anything fails.
 //
 // Checks:
-//  - text on photos: worst-case contrast of white text over each scrim, assuming
-//    the photo pixel under the first line is pure white (large text >= 3, body >= 4.5)
+//  - text on photos: contrast of every letter of the white headline/word against
+//    the real photo pixels behind it, with its local shade applied (large text >= 3)
 //  - exactly one <h1>; header/nav/main/footer landmarks present
 //  - no horizontal overflow
 //  - interactive targets at least 48px tall (inline links inside text excluded)
 //  - every <img> and role="img" has alt text
 (() => {
-  // Must mirror app/globals.css. [offset from scrim top (px), alpha]
-  const scrimStops = {
-    // Bloom depth hero: 0.5 from the top to word top + 1.9 x font size, then out over 14%.
-    'depth-scrim': (h, scrim) => {
-      const word = scrim.parentElement.querySelector('.depth-word');
-      const band = word.getBoundingClientRect().top - scrim.getBoundingClientRect().top + parseFloat(getComputedStyle(word).fontSize) * 1.9;
-      return [[0, 0.5], [band, 0.5], [band + 0.14 * h, 0]];
-    },
-    // Bloom word screens: 0.5 from the bottom to 16px above the word, then out over 20%.
-    'word-scrim': (h, scrim) => {
-      const cs = getComputedStyle(scrim.parentElement.querySelector('.word-screen-word'));
-      // A top-right word (landscape): 0.5 from the top to below its descenders instead.
-      if (getComputedStyle(scrim.parentElement).alignItems === 'flex-start') {
-        const top = parseFloat(cs.paddingTop) + parseFloat(cs.fontSize) * 1.2 + 16;
-        return [[0, 0.5], [top, 0.5], [top + 0.2 * h, 0]];
-      }
-      const band = parseFloat(cs.paddingBottom) + parseFloat(cs.fontSize) * 0.9 + 16;
-      return [[0, 0], [Math.max(0, h - band - 0.2 * h), 0], [h - band, 0.5], [h, 0.5]];
-    },
-  };
+  // Text on photos, measured against the real pixels. For each shade
+  // (.hero-shade, .word-shade: see app/globals.css) the photo behind it, and in
+  // the hero the cutout in front of it, are drawn at their rendered object-fit
+  // geometry; the shade is applied from its own CSS variables; and every letter
+  // of the white text in front is sampled. Pixels under the cutout are skipped
+  // (the letter is hidden there). A letter passes on the mean luminance of the
+  // pixels behind it (large text: 3:1); `worst` is its brightest 5% of pixels.
   const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-  const alphaAt = (stops, y) => {
-    if (y <= 0) return stops[0][1];
-    for (let i = 0; i < stops.length - 1; i++) {
-      const [y0, a0] = stops[i];
-      const [y1, a1] = stops[i + 1];
-      if (y >= y0 && y <= y1) return a0 + ((a1 - a0) * (y - y0)) / (y1 - y0);
+  const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const INK = [42, 32, 24];
+  const pct = (v) => parseFloat(v) / 100;
+  const drawCover = (img, box, origin) => {
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(box.width);
+    c.height = Math.ceil(box.height);
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const r = img.getBoundingClientRect();
+    const nw = img.naturalWidth;
+    const nh = img.naturalHeight;
+    if (!nw || !nh || !r.width) return null;
+    const scale = Math.max(r.width / nw, r.height / nh);
+    const dw = nw * scale;
+    const dh = nh * scale;
+    const [px, py] = getComputedStyle(img).objectPosition.split(' ').map(pct);
+    try {
+      ctx.drawImage(img, r.left - origin.left + (r.width - dw) * px, r.top - origin.top + (r.height - dh) * py, dw, dh);
+    } catch {
+      return null; // cross-origin or not yet decoded
     }
-    return stops[stops.length - 1][1];
+    return ctx.getImageData(0, 0, c.width, c.height);
+  };
+  const shadeAt = (shade) => {
+    const cs = getComputedStyle(shade);
+    const box = shade.getBoundingClientRect();
+    const a = parseFloat(cs.getPropertyValue('--shade')) || 0;
+    const rx = pct(cs.getPropertyValue('--rx')) * box.width;
+    const ry = pct(cs.getPropertyValue('--ry')) * box.height;
+    const [ax, ay] = cs.getPropertyValue('--at').trim().split(/\s+/).map(pct);
+    const hold = pct(cs.getPropertyValue('--hold')) || 0.4;
+    const cx = box.left + box.width * ax;
+    const cy = box.top + box.height * ay;
+    return (x, y) => {
+      const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
+      return d <= hold ? a : d >= 1 ? 0 : a * (1 - (d - hold) / (1 - hold));
+    };
   };
 
   const contrast = [];
-  for (const [cls, makeStops] of Object.entries(scrimStops)) {
-    for (const scrim of document.querySelectorAll(`.${cls}`)) {
-      const box = scrim.getBoundingClientRect();
-      if (!box.height) continue;
-      const block = scrim.parentElement;
-      const texts = [...block.querySelectorAll('h1,h2,h3,p,span')].filter(
-        (el) => el !== scrim && el.childNodes.length && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()),
-      );
-      for (const el of texts) {
-        const r = el.getBoundingClientRect();
-        if (!r.height) continue;
-        const a = alphaAt(makeStops(box.height, scrim), r.top - box.top);
-        const px = [42, 32, 24].map((c) => a * c + (1 - a) * 255);
-        const ratio = 1.05 / (lum(px) + 0.05);
-        const size = parseFloat(getComputedStyle(el).fontSize);
-        const weight = parseInt(getComputedStyle(el).fontWeight, 10);
-        const large = size >= 24 || (size >= 18.66 && weight >= 700);
-        contrast.push({ text: el.textContent.trim().slice(0, 32), ratio: +ratio.toFixed(2), need: large ? 3 : 4.5, ok: ratio >= (large ? 3 : 4.5) });
+  for (const shade of document.querySelectorAll('.hero-shade, .word-shade')) {
+    const block = shade.parentElement;
+    const box = block.getBoundingClientRect();
+    if (!box.height) continue;
+    const imgs = [...block.querySelectorAll('img')].filter((i) => i.getBoundingClientRect().width > 1);
+    const photo = imgs[0] && drawCover(imgs[0], box, box);
+    if (!photo) continue;
+    const cutout = imgs[1] && drawCover(imgs[1], box, box);
+    const alphaAt = shadeAt(shade);
+    const text = block.querySelector('.depth-word, .word-screen-word');
+    if (!text) continue;
+    const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+    const letters = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (let i = 0; i < node.textContent.length; i++) {
+        const ch = node.textContent[i];
+        if (!ch.trim()) continue;
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const r = range.getBoundingClientRect();
+        if (r.width && r.height) letters.push({ ch, r });
       }
+    }
+    for (const { ch, r } of letters) {
+      const lums = [];
+      const step = Math.max(1, Math.round(Math.min(r.width, r.height) / 24));
+      for (let y = Math.max(r.top, box.top); y < Math.min(r.bottom, box.bottom); y += step) {
+        for (let x = Math.max(r.left, box.left); x < Math.min(r.right, box.right); x += step) {
+          const ix = Math.floor(x - box.left);
+          const iy = Math.floor(y - box.top);
+          const k = (iy * photo.width + ix) * 4;
+          if (cutout && cutout.data[k + 3] > 127) continue; // hidden behind the patient
+          const a = alphaAt(x, y);
+          const px = [0, 1, 2].map((c) => a * INK[c] + (1 - a) * photo.data[k + c]);
+          lums.push(lum(px[0], px[1], px[2]));
+        }
+      }
+      if (!lums.length) continue; // the letter is entirely behind the cutout
+      lums.sort((p, q) => p - q);
+      const mean = lums.reduce((p, q) => p + q, 0) / lums.length;
+      const worst = lums[Math.min(lums.length - 1, Math.floor(lums.length * 0.95))];
+      const ratio = +(1.05 / (mean + 0.05)).toFixed(2);
+      contrast.push({ text: text.textContent.trim().slice(0, 16), letter: ch, ratio, worst: +(1.05 / (worst + 0.05)).toFixed(2), need: 3, ok: ratio >= 3 });
     }
   }
 

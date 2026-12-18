@@ -22,7 +22,7 @@ type Screen = {
   cropPortrait?: { zoom: number; origin: string };
   /**
    * Landscape screens from 768px, where no crop can clear the bottom left:
-   * the word (and its scrim) move to the top right instead, a little narrower.
+   * the word (and its shade) move to the top right instead, a little narrower.
    */
   topRight?: boolean;
 };
@@ -50,7 +50,8 @@ const also: { label: string; href: string }[] = [
  * Bloom: one word per screen, and the target of the "Care" nav link. Three
  * full-viewport photographs, each with a single white word and one small ivory
  * pill to its care page, then one slim row of links to the other services.
- * No pinning, no snapping. Rendered in its finished state; WordScreensMotion
+ * No pinning, no snapping, no full-photo dimming: only a local shade behind
+ * the word. Rendered in its finished state; WordScreensMotion
  * adds the word's rise and the photo's scrubbed scale when motion is allowed.
  */
 export function WordScreens() {
@@ -74,7 +75,7 @@ export function WordScreens() {
           <div className="word-photo">
             <Photo name={s.photo} sizes="100vw" position={s.pos} phonePosition={s.posPhone} />
           </div>
-          <div aria-hidden="true" className="word-scrim absolute inset-0" />
+          <div aria-hidden="true" className="word-shade absolute inset-0" />
           <h2 id={s.id} className="word-screen-word">
             <span className="word-mask">
               <span className="word-rise" data-word-rise>
