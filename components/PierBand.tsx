@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { Photo } from './Photo';
+import { Button } from './ui/Button';
 
 export function PierBand() {
   return (
@@ -13,9 +13,9 @@ export function PierBand() {
           <p className="mt-4 text-[20px] leading-snug text-mute">
             Houses, assisted living, memory care, board and cares, group homes.
           </p>
-          <Link href="/contact#area" className="btn btn-accent mt-6">
+          <Button href="/contact#area" className="mt-6">
             Check your area
-          </Link>
+          </Button>
         </div>
       </div>
     </section>

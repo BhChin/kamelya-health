@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { Photo } from './Photo';
+import { Button } from './ui/Button';
 import { RoleSwitch } from './RoleSwitch';
 import type { ImageKey } from '@/content/site';
 
@@ -46,9 +46,9 @@ export function Roles() {
       <ul className="mt-8 flex flex-wrap gap-3 md:mt-10">
         {roles.map((r) => (
           <li key={r.id}>
-            <a href={`#role-${r.id}`} data-role-pill={r.id} aria-controls={`role-${r.id}`} className="role-pill">
+            <Button variant="chip" href={`#role-${r.id}`} data-role-pill={r.id} aria-controls={`role-${r.id}`} className="role-pill">
               {r.label}
-            </a>
+            </Button>
           </li>
         ))}
       </ul>
@@ -63,9 +63,9 @@ export function Roles() {
               <p className="max-w-[30ch] text-[clamp(1.5rem,2.4vw,2rem)] font-medium leading-tight tracking-[-0.02em]">
                 {r.line}
               </p>
-              <Link href={r.cta.href} className="btn btn-ivory self-start md:self-auto">
+              <Button variant="ivory" href={r.cta.href} className="self-start md:self-auto">
                 {r.cta.label}
-              </Link>
+              </Button>
             </div>
           </div>
         ))}

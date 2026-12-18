@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MOTION_ANY, qaReduced } from '@/lib/motion';
+import { MOTION_ANY, dur, qaReduced } from '@/lib/motion';
 
 /**
  * Hero motion, when motion is allowed (every width):
@@ -40,7 +40,7 @@ export function HeroMotion() {
       const entrance = gsap
         .timeline({ paused: true })
         .to(plate, { scale: 1, duration: 1.6, ease: 'power3.out' }, 0)
-        .to(lines, { yPercent: 0, duration: 1.0, ease: 'power4.out', stagger: 0.12 }, 0.15)
+        .to(lines, { yPercent: 0, duration: dur.slow, ease: 'power4.out', stagger: 0.12 }, 0.15)
         .to(card, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' }, 0.6);
       const play = () => entrance.play();
       if (preloading) window.addEventListener('preloader:done', play, { once: true });

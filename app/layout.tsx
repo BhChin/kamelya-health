@@ -5,6 +5,8 @@ import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { Preloader } from '@/components/Preloader';
+import { Button } from '@/components/ui/Button';
+import { ButtonMotion } from '@/components/ui/ButtonMotion';
 import { site } from '@/content/site';
 import 'lenis/dist/lenis.css';
 import './globals.css';
@@ -49,9 +51,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="font-sans text-ink">
         <Preloader />
-        <a href="#main" className="skip-link btn btn-ink">
+        <Button variant="ink" href="#main" className="skip-link">
           Skip to content
-        </a>
+        </Button>
         <Nav />
         {/* Phones: the nav is docked at the bottom, so the wordmark sits at the top of every page. */}
         <a
@@ -64,6 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main id="main">{children}</main>
         <Footer />
         <SmoothScroll />
+        <ButtonMotion />
       </body>
     </html>
   );

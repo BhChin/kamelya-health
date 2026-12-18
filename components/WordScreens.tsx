@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { Photo } from './Photo';
 import { WordScreensMotion } from './WordScreensMotion';
+import { Button } from './ui/Button';
 import type { ImageKey } from '@/content/site';
 
 type Screen = {
@@ -83,9 +83,9 @@ export function WordScreens() {
               </span>
             </span>
           </h2>
-          <Link href={s.href} className="word-screen-pill">
+          <Button variant="chip" href={s.href} className="word-screen-pill">
             {s.pill}
-          </Link>
+          </Button>
         </section>
       ))}
       <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-3 px-4 pb-[calc(theme(spacing.16)+32px)] pt-16 md:px-10 md:pb-[calc(theme(spacing.24)+32px)] md:pt-24">
@@ -95,9 +95,9 @@ export function WordScreens() {
         <ul aria-labelledby="also-title" className="flex flex-wrap items-center justify-center gap-3">
           {also.map((a) => (
             <li key={a.href}>
-              <Link href={a.href} className="also-pill">
+              <Button variant="chip" href={a.href} className="also-pill">
                 {a.label}
-              </Link>
+              </Button>
             </li>
           ))}
         </ul>

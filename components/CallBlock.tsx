@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { site } from '@/content/site';
+import { Button } from './ui/Button';
 
 export function CallBlock() {
   return (
@@ -8,16 +8,13 @@ export function CallBlock() {
         <h2 id="call-title" className="display text-[clamp(2.75rem,6vw,6rem)]">
           Talk to a person.
         </h2>
-        <a
-          href={`tel:${site.phone.tel}`}
-          className="mt-6 inline-flex min-h-[48px] items-center rounded-full text-[clamp(2.25rem,6vw,4rem)] font-medium leading-tight tracking-[-0.03em] underline decoration-2 underline-offset-[0.18em] hover:decoration-4"
-        >
+        <Button variant="phone" href={`tel:${site.phone.tel}`} className="call-number mt-6" data-call-number>
           {site.phone.display}
-        </a>
+        </Button>
         <div className="mt-8">
-          <Link href="/contact" className="btn btn-ivory">
+          <Button variant="ivory" href="/contact">
             Or have us call you
-          </Link>
+          </Button>
         </div>
       </div>
     </section>

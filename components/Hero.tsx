@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { Photo } from './Photo';
 import { HeroMotion } from './HeroMotion';
 import { images } from '@/content/site';
+import { Button } from './ui/Button';
 
 // WebP copy of hero-cutout.png (the committed source), 245 KB instead of 880 KB.
 const CUTOUT = 'hero-cutout.webp';
@@ -74,9 +74,9 @@ export function Hero() {
         </h1>
         <div className="max-w-[26rem] shrink-0 rounded-card bg-ivory p-6 md:p-7" data-hero-card>
           <p className="text-[20px] leading-snug">Nurses and therapists who come to your door, anywhere in San Diego County.</p>
-          <Link href="/contact" className="btn btn-accent mt-5 w-full sm:w-auto">
+          <Button href="/contact" className="mt-5 w-full sm:w-auto">
             Request a call back
-          </Link>
+          </Button>
         </div>
       </div>
     </section>

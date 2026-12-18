@@ -5,15 +5,16 @@ import { useFormStatus } from 'react-dom';
 import { requestCallback } from '@/app/actions';
 import { roleOptions, timeOptions, type CallbackState } from '@/lib/callback';
 import { site } from '@/content/site';
+import { Button } from './ui/Button';
 
 const initial: CallbackState = { status: 'idle' };
 
 function Submit({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="btn btn-accent w-full text-[20px] sm:w-auto disabled:opacity-70">
+    <Button type="submit" disabled={pending} className="w-full text-[20px] sm:w-auto disabled:opacity-70">
       {pending ? 'Sending…' : label}
-    </button>
+    </Button>
   );
 }
 

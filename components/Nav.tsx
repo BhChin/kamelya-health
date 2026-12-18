@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { site } from '@/content/site';
-import { MenuIcon, PhoneIcon } from './icons';
+import { MenuIcon } from './icons';
+import { Button } from './ui/Button';
 
 const links = [
   { href: '/#care', label: 'Care' },
@@ -107,17 +108,16 @@ export function Nav() {
           </div>
         </details>
 
-        <a href={`tel:${site.phone.tel}`} className="nav-call btn btn-accent px-5">
-          <PhoneIcon />
+        <Button variant="phone" href={`tel:${site.phone.tel}`} className="nav-call">
           <span className="hidden md:inline">{site.phone.display}</span>
           <span className="md:hidden">
             Call<span className="sr-only"> {site.phone.display}</span>
           </span>
-        </a>
+        </Button>
 
-        <Link href="/contact" className="nav-callback btn btn-ivory px-4">
+        <Button variant="ivory" href="/contact" className="nav-callback">
           Call me back
-        </Link>
+        </Button>
       </nav>
     </header>
   );
