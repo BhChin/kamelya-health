@@ -1,6 +1,6 @@
 /**
  * Bloom colour screen: full-bleed brand with white type. Large type only:
- * white on brand is 4.49:1, which passes AA for large text and nothing smaller,
+ * white on brand is 3.92:1, which passes AA for large text and nothing smaller,
  * so nothing under 24px ever goes on this screen.
  */
 export function Statement() {

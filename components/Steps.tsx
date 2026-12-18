@@ -6,7 +6,7 @@ const steps: { title: string; line: string | null; note?: string }[] = [
   { title: 'Care begins.', line: null, note: 'Step 3 line: how care starts after the visit' },
 ];
 
-/** Bloom colour screen: amber with ink type (9.77:1); lines in mute (4.86:1). */
+/** Bloom colour screen: amber with ink type (9.76:1); lines in mute (4.85:1). */
 export function Steps() {
   return (
     <section id="steps" aria-labelledby="steps-title" className="screen screen-amber px-4 py-24 md:px-10 md:py-36">

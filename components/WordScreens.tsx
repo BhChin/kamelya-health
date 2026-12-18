@@ -12,7 +12,7 @@ const screens: { id: string; word: string; photo: ImageKey; href: string; pill: 
  * Bloom: one word per screen. Three full-viewport photographs, each with a
  * single white word and one small ivory pill to its care page. No pinning, no
  * snapping. The scrim is the least that guarantees AA for the word: 0.5 ink
- * behind it, which keeps white at 3.18:1 over even a pure white pixel.
+ * behind it, which keeps white at 3.16:1 over even a pure white pixel.
  */
 export function WordScreens() {
   return (

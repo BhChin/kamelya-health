@@ -53,4 +53,6 @@ for (let y = 0; y < info.height; y++) {
 }
 
 await sharp(data, { raw: info }).png({ compressionLevel: 9 }).toFile(out);
+// The page serves a WebP copy (one file for both the <img> and the CSS mask).
+await sharp(out).webp({ quality: 88, alphaQuality: 100, effort: 6 }).toFile(out.replace(/\.png$/, '.webp'));
 console.log(`Wrote ${path.relative(process.cwd(), out)} (${info.width}x${info.height}, nurse edge x=${NURSE_EDGE_X}, lower cut x<${LOWER_X} y>=${LOWER_Y})`);
