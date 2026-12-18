@@ -13,13 +13,24 @@
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   // Must mirror app/globals.css. [offset from scrim top (px), alpha]
   const scrimStops = {
-    'hero-scrim': (h) => [[0, 0], [6 * rem, 0.45], [13 * rem, 0.72], [h, 0.82]],
     'photo-scrim': (h) => [[0, 0], [3 * rem, 0.5], [6 * rem, 0.75], [h, 0.85]],
+    // Bloom depth hero: 0.5 from the top to word top + 1.9 x font size, then out over 14%.
+    'depth-scrim': (h, scrim) => {
+      const word = scrim.parentElement.querySelector('.depth-word');
+      const band = word.getBoundingClientRect().top - scrim.getBoundingClientRect().top + parseFloat(getComputedStyle(word).fontSize) * 1.9;
+      return [[0, 0.5], [band, 0.5], [band + 0.14 * h, 0]];
+    },
+    // Bloom word screens: 0.5 from the bottom to 16px above the word, then out over 20%.
+    'word-scrim': (h, scrim) => {
+      const cs = getComputedStyle(scrim.parentElement.querySelector('.word-screen-word'));
+      const band = parseFloat(cs.paddingBottom) + parseFloat(cs.fontSize) * 0.9 + 16;
+      return [[0, 0], [Math.max(0, h - band - 0.2 * h), 0], [h - band, 0.5], [h, 0.5]];
+    },
   };
   const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
   const alphaAt = (stops, y) => {
-    if (y <= 0) return 0;
+    if (y <= 0) return stops[0][1];
     for (let i = 0; i < stops.length - 1; i++) {
       const [y0, a0] = stops[i];
       const [y1, a1] = stops[i + 1];
@@ -40,7 +51,7 @@
       for (const el of texts) {
         const r = el.getBoundingClientRect();
         if (!r.height) continue;
-        const a = alphaAt(makeStops(box.height), r.top - box.top);
+        const a = alphaAt(makeStops(box.height, scrim), r.top - box.top);
         const px = [42, 32, 24].map((c) => a * c + (1 - a) * 255);
         const ratio = 1.05 / (lum(px) + 0.05);
         const size = parseFloat(getComputedStyle(el).fontSize);

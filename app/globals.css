@@ -3,7 +3,8 @@
 @tailwind utilities;
 
 /* ------------------------------------------------------------------ */
-/* Ground (Move 2 drives --ground later; static ivory until then)      */
+/* Ground: ivory. (Bloom removed the Move 2 drift; colour screens     */
+/* carry the colour instead.)                                          */
 /* ------------------------------------------------------------------ */
 :root {
   --ground: var(--ivory);
@@ -105,7 +106,7 @@ body {
   align-items: center;
   min-height: 64px;
   padding: 0 28px;
-  border: 2px solid var(--ink);
+  border: 2px solid currentColor;
   border-radius: 999px;
   font-size: clamp(20px, 2vw, 26px);
   font-weight: 500;
@@ -113,7 +114,7 @@ body {
   transition: background-color 0.2s, color 0.2s;
 }
 .role-pill:hover {
-  background: rgb(42 32 24 / 0.06);
+  background: rgb(251 246 238 / 0.12);
 }
 .role-panel {
   display: none;
@@ -128,8 +129,35 @@ body {
 .roles:not(.is-js):has(#role-referrer:target) [data-role-pill='referrer'],
 .roles:not(.is-js):not(:has(.role-panel:target)) [data-role-pill='family'],
 .roles.is-js .role-pill[aria-current='true'] {
-  background: var(--ink);
+  background: var(--ivory);
+  color: var(--plum);
+}
+
+/* ------------------------------------------------------------------ */
+/* Bloom colour screens: full-bleed, at least 90vh, 32px rounded top   */
+/* corners overlapping the section above by 32px.                      */
+/* ------------------------------------------------------------------ */
+.screen {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 90vh;
+  margin-top: -32px;
+  border-radius: 32px 32px 0 0;
+}
+.screen-brand {
+  background: var(--brand);
+  color: #fff;
+}
+.screen-plum {
+  background: var(--plum);
   color: var(--ivory);
+}
+.screen-amber {
+  background: var(--amber);
+  color: var(--ink);
 }
 
 /* ------------------------------------------------------------------ */
@@ -433,29 +461,35 @@ body {
   --fh: max(100cqh, 66.6667cqw);
   --fx: calc((100cqw - var(--fw)) * var(--px));
   --fy: calc((100cqh - var(--fh)) * var(--py));
+  --word-fs: clamp(96px, 17vw, 300px);
+  --word-top: calc(var(--fy) + var(--fh) * 0.36);
+  /* The scrim holds full strength to just below the second line. */
+  --depth-band: calc(var(--word-top) + var(--word-fs) * 1.9);
 }
 .depth-word {
   position: absolute;
   left: max(40px, calc(var(--fx) + var(--fw) * 0.028));
-  top: calc(var(--fy) + var(--fh) * var(--depth-top, 0.36));
+  top: var(--word-top);
   margin: 0;
   color: #fff;
   font-family: var(--font-sans), system-ui, sans-serif;
   font-weight: 500;
-  font-size: clamp(96px, 17vw, 300px);
+  font-size: var(--word-fs);
   line-height: 0.88;
   letter-spacing: -0.035em;
   white-space: nowrap;
   pointer-events: none;
 }
-/* Ink scrim under the headline band only; strength set by --depth-scrim. */
+/* Ink scrim at 0.5 from the top to just below the headline, then fading out.
+   0.5 is the least that keeps white 96px+ type at 3:1 (AA large) even over a
+   pure white pixel: 3.18:1. */
 .depth-scrim {
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    rgb(42 32 24 / var(--depth-scrim, 0.5)) 0,
-    rgb(42 32 24 / var(--depth-scrim, 0.5)) var(--depth-band, 62%),
-    rgb(42 32 24 / 0) calc(var(--depth-band, 62%) + 14%)
+    rgb(42 32 24 / 0.5) 0,
+    rgb(42 32 24 / 0.5) var(--depth-band),
+    rgb(42 32 24 / 0) calc(var(--depth-band) + 14%)
   );
 }
 .depth-scrim-cutout {
@@ -472,10 +506,12 @@ body {
   .hero-media {
     --px: 0.72;
   }
+  .hero-media {
+    /* Just under the mobile wordmark pill. */
+    --word-top: 76px;
+  }
   .depth-word {
     left: 16px;
-    /* Just under the mobile wordmark pill. */
-    top: 76px;
   }
   .depth-scrim-cutout {
     -webkit-mask-position: var(--pos-phone);
@@ -514,6 +550,73 @@ body {
     rgb(42 32 24 / 0.72) 13rem,
     rgb(42 32 24 / 0.82) 100%
   );
+}
+
+/* ------------------------------------------------------------------ */
+/* Bloom: one word per screen                                          */
+/* ------------------------------------------------------------------ */
+.word-screen {
+  /* clamp(96px, 20vw, 320px), except that under ~376px the 96px floor would
+     clip "Therapy." (3.73em wide), so it shrinks to fit the 16px inset. */
+  --word-fs: min(clamp(96px, 20vw, 320px), calc((100vw - 20px) / 3.75));
+  --word-pad: 104px; /* clears the pill below the word */
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 100svh;
+  overflow: hidden;
+  color: #fff;
+}
+.word-screen-word {
+  position: relative;
+  margin: 0;
+  padding: 0 16px var(--word-pad);
+  font-size: var(--word-fs);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+/* 0.5 ink from the bottom to 16px above the word, fading out above that:
+   the least that holds white 96px+ type at 3.18:1 over a pure white pixel. */
+.word-scrim {
+  --band: calc(var(--word-pad) + var(--word-fs) * 0.9 + 16px);
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgb(42 32 24 / 0.5) 0,
+    rgb(42 32 24 / 0.5) var(--band),
+    rgb(42 32 24 / 0) calc(var(--band) + 20%)
+  );
+}
+.word-screen-pill {
+  position: absolute;
+  right: 16px;
+  bottom: 28px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--ivory);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+}
+.word-screen-pill:focus-visible {
+  outline-color: #fff;
+}
+@media (min-width: 768px) {
+  .word-screen {
+    --word-pad: 120px;
+  }
+  .word-screen-word {
+    padding-inline: 40px;
+  }
+  .word-screen-pill {
+    right: 40px;
+    bottom: 40px;
+  }
 }
 
 /* Scrim for text blocks on photos: the block gets pt-24 (6rem), so its text

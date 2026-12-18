@@ -33,10 +33,12 @@ export type RoleId = (typeof roles)[number]['id'];
  * "Who are you?" Works without JS: pills are links to #role-*, and CSS :target
  * shows the matching panel (family by default). RoleSwitch takes over with JS:
  * no jump, state kept in the URL hash via replaceState.
+ * Bloom colour screen: plum with ivory type (5.94:1); the button is ivory
+ * because accent on plum is only 1.38:1 at its edge.
  */
 export function Roles() {
   return (
-    <section id="who" aria-labelledby="who-title" className="roles px-4 py-24 md:px-10 md:py-36">
+    <section id="who" aria-labelledby="who-title" className="roles screen screen-plum on-dark px-4 py-24 md:px-10 md:py-36">
       <h2 id="who-title" className="display text-[clamp(2.75rem,6vw,6rem)]">
         Who are you?
       </h2>
@@ -61,7 +63,7 @@ export function Roles() {
               <p className="max-w-[30ch] text-[clamp(1.5rem,2.4vw,2rem)] font-medium leading-tight tracking-[-0.02em]">
                 {r.line}
               </p>
-              <Link href={r.cta.href} className="btn btn-accent self-start md:self-auto">
+              <Link href={r.cta.href} className="btn btn-ivory self-start md:self-auto">
                 {r.cta.label}
               </Link>
             </div>

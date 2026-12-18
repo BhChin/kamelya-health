@@ -20,7 +20,6 @@ npm run confirm    # regenerates CONFIRM.md from the content files
 | `lib/confirm.tsx` | `<Confirm>` and `hasOrDev()`: magenta outline in dev, omitted when empty in prod |
 | `app/actions.ts` | Callback server action (validates and logs only; see TODO) |
 | `components/HeroIntro.tsx` | Move 1: photo through the letters, 100vh pin |
-| `components/GroundDrift.tsx` | Move 2: `--ground` scrubs through four daylight stops |
 | `components/CareFan.tsx` | Move 3: the lotus opens |
 | `components/Ribbon.tsx` | Move 4: outlined services ribbon |
 | `components/Nav.tsx` | Move 5: floating pill / mobile bottom bar |
