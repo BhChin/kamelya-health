@@ -139,10 +139,11 @@ export function Preloader() {
     });
 
     // D. Reveal, 1.70 to 2.20: the overlay lifts and the white lotus rides up with it.
+    // The rounded trailing edge is only added now: at rest it would let the page show at the corners.
+    tl.set(el, { borderRadius: '0 0 32px 32px' }, 1.7);
     tl.to(el, { yPercent: -100, duration: 0.5, ease: 'power3.inOut' }, 1.7);
     tl.to(mark, { scale: 0.9, transformOrigin: '50% 50%', duration: 0.5, ease: 'power3.inOut' }, 1.7);
 
-    (window as unknown as { __ptl?: gsap.core.Timeline }).__ptl = tl; // TEMP-QA
     // Start states are set; show the layers the stylesheet kept hidden until now.
     gsap.set([mark, ...wipes], { visibility: 'visible' });
 

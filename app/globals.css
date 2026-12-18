@@ -421,7 +421,6 @@ body {
   z-index: 9999;
   overflow: hidden;
   background: #fbf6ee;
-  border-radius: 0 0 32px 32px;
   animation: preloader-failsafe 1ms linear 3s forwards;
 }
 .no-preloader #preloader {
