@@ -396,8 +396,9 @@ body {
 .intro .hero-ui {
   opacity: 0;
 }
+/* --hero-zoom is set pre-paint: 1.12, capped so the photo stays <= 1.25x natural size. */
 .intro .hero-media {
-  transform: scale(1.12);
+  transform: scale(var(--hero-zoom, 1.12));
 }
 .hero-mask-text {
   font-family: var(--font-sans), system-ui, sans-serif;
@@ -414,6 +415,16 @@ body {
   }
   .intro .hero-media {
     transform: none;
+  }
+}
+
+/* Per-photo crop (content/site.ts): --pos, and --pos-phone under 768px. */
+.photo-pos {
+  object-position: var(--pos, 50% 50%);
+}
+@media (max-width: 767px) {
+  .photo-pos {
+    object-position: var(--pos-phone, var(--pos, 50% 50%));
   }
 }
 

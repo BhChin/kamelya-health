@@ -54,8 +54,11 @@ sections.push({
   title: 'Photography',
   items: [
     'Confirm licence to reuse the existing stock photography on the new site.',
-    '`hero.jpg` must be at least 2400px wide (the build warns if not).',
-    'Re-check every alt text against the final photos.',
+    'A `hero.jpg` original at least 2400px wide would stay sharp on large screens (current file is 1920px; the build warns).',
+    'Approve the alt text written for each photo (`content/site.ts`).',
+    '`therapy.jpg` shows a clinic with equipment, not a home. Swap for an in-home therapy photo?',
+    '`role-referrer.jpg` shows an office meeting with a man in a tie, which may not read as a clinician or case manager. Swap?',
+    '`video-poster.jpg` shows a hospital-style bed and gown. Fine as a poster, or prefer an at-home scene?',
     ...missing.map((m) => `Missing: ${m}`),
   ],
 });

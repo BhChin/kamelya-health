@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Photo } from './Photo';
 import { HeroIntro } from './HeroIntro';
+import { jpegSize } from '@/lib/image-size';
 
 /**
  * The finished hero is the server-rendered default: it is what no-JS,
@@ -14,7 +15,7 @@ export function Hero() {
         <Photo name="hero" sizes="100vw" priority />
       </div>
 
-      <HeroIntro />
+      <HeroIntro natural={jpegSize('hero.jpg')} />
 
 
       <div className="hero-ui relative z-20 mt-auto flex flex-col gap-6 px-4 pb-[104px] pt-32 md:flex-row md:items-end md:justify-between md:gap-10 md:px-10 md:pb-10">

@@ -51,17 +51,70 @@ export type ImageKey =
   | 'careManagement'
   | 'developmental';
 
-/** Alt text describes the scene in the approved mockup. Re-check against final photos. */
-export const images: Record<ImageKey, { file: string; alt: string }> = {
-  hero: { file: 'hero.jpg', alt: 'A patient laughing with a visiting nurse at home.' },
-  nurse: { file: 'nurse.jpg', alt: 'A nurse caring for a patient at home.' },
-  therapy: { file: 'therapy.jpg', alt: 'A therapist guiding a patient through an exercise at home.' },
-  behavioral: { file: 'behavioral.jpg', alt: 'A clinician in conversation with a patient at home.' },
-  pier: { file: 'pier.jpg', alt: 'A San Diego pier at sunset.' },
-  videoPoster: { file: 'video-poster.jpg', alt: 'A family member speaking about their care with Kamelya.' },
-  roleFamily: { file: 'role-family.jpg', alt: 'A family member sitting with an older relative.' },
-  rolePatient: { file: 'role-patient.jpg', alt: 'A patient at home.' },
-  roleReferrer: { file: 'role-referrer.jpg', alt: 'A clinician reviewing a referral.' },
+/**
+ * `alt` describes what is actually in each photo (written against the files in
+ * public/images). `position` is the CSS object-position that keeps faces in frame.
+ * A portrait crop of a wide two-person photo cannot keep both faces whole, so
+ * `phonePosition` (full-bleed photos under 768px) and `cardPosition` (the
+ * portrait care cards) re-centre on the main person.
+ * Entries whose file is missing render the amber placeholder until it is supplied.
+ */
+export const images: Record<ImageKey, {
+  file: string;
+  alt: string;
+  position?: string;
+  phonePosition?: string;
+  cardPosition?: string;
+}> = {
+  hero: {
+    file: 'hero.jpg',
+    alt: 'A nurse in blue scrubs takes the blood pressure of a smiling older man on his living-room sofa.',
+    position: '60% 20%',
+    phonePosition: '72% 20%',
+  },
+  nurse: {
+    file: 'nurse.jpg',
+    alt: 'A nurse in blue scrubs hands an older man his tablets in his living room.',
+    position: '50% 30%',
+    phonePosition: '20% 30%',
+    cardPosition: '22% 30%',
+  },
+  therapy: {
+    file: 'therapy.jpg',
+    alt: 'A therapist supports an older woman’s arm as she lifts a small hand weight.',
+    position: '50% 30%',
+    phonePosition: '70% 30%',
+  },
+  behavioral: {
+    file: 'behavioral.jpg',
+    alt: 'An older woman in a yellow top leans her head against a smiling clinician, who has an arm around her.',
+    position: '50% 30%',
+    phonePosition: '63% 30%',
+  },
+  pier: {
+    file: 'pier.jpg',
+    alt: 'A long pier stretching out over the ocean at sunset, with waves washing between its pilings.',
+  },
+  videoPoster: {
+    file: 'video-poster.jpg',
+    alt: 'An older woman sitting up in bed smiles at a nurse holding a clipboard, with a man seated beside her.',
+    position: '50% 30%',
+  },
+  roleFamily: {
+    file: 'role-family.jpg',
+    alt: 'An older couple smiling together on a green sofa.',
+    position: '50% 30%',
+  },
+  rolePatient: {
+    file: 'role-patient.jpg',
+    alt: 'An older woman with a walking cane sits on a sofa while a clinician with a stethoscope rests a hand on her shoulder.',
+    position: '40% 25%',
+  },
+  roleReferrer: {
+    file: 'role-referrer.jpg',
+    alt: 'A man in a shirt and tie goes over paperwork at a desk with an older couple.',
+    position: '50% 25%',
+  },
   // Care-page headers beyond the brief's image list: photos still needed (CONFIRM.md).
   woundCare: { file: 'wound-care.jpg', alt: 'A nurse tending to a wound at home.' },
   fallPrevention: { file: 'fall-prevention.jpg', alt: 'A therapist helping a patient move safely at home.' },

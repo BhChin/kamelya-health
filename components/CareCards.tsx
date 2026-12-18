@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Photo } from './Photo';
 import { CareFan } from './CareFan';
-import type { ImageKey } from '@/content/site';
+import { images, type ImageKey } from '@/content/site';
 
 type Card = { href: string; title: string; line: string; photo: ImageKey; tag?: string };
 
@@ -32,7 +32,7 @@ export function CareCards() {
         {cards.map((c) => (
           <li key={c.href} className="care-item">
             <Link href={c.href} className="petal-card relative block h-full overflow-hidden bg-ink text-white">
-              <Photo name={c.photo} sizes="(min-width: 768px) 32vw, 82vw" />
+              <Photo name={c.photo} sizes="(min-width: 768px) 32vw, 82vw" position={images[c.photo].cardPosition} />
               {c.tag && (
                 <span className="absolute left-5 top-5 z-10 rounded-full bg-ivory px-4 py-2 text-[17px] font-medium text-ink">
                   {c.tag}

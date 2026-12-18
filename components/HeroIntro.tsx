@@ -3,6 +3,8 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { heroZoom } from '@/lib/motion';
+import type { Size } from '@/lib/image-size';
 
 const QUERY = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
 const WORD = 'Heal at home.';
@@ -15,8 +17,12 @@ const O_INDEX = WORD.indexOf('o'); // the "o" in "home"
  * it so the photo shows only through the letters. A single 100vh pin scrubs
  * the mask up from a point inside the stroke of the "o" until the letters are
  * gone, then the finished hero UI fades in. Decorative: aria-hidden.
+ *
+ * The mask zoom only enlarges the letters, not the photo. The photo itself eases
+ * from --hero-zoom to 1, capped by heroZoom() so it is never drawn past 1.25x
+ * its natural size.
  */
-export function HeroIntro() {
+export function HeroIntro({ natural }: { natural: Size | null }) {
   const veilRef = useRef<SVGRectElement>(null);
   const groupRef = useRef<SVGGElement>(null);
   const textRef = useRef<SVGTextElement>(null);
@@ -38,9 +44,12 @@ export function HeroIntro() {
 
     // Fit the word to the viewport and find a point inside the "o" stroke.
     let origin = { x: 0, y: 0, scale: 1 };
+    let mediaZoom = heroZoom(window.innerWidth, window.innerHeight, natural);
     const layout = () => {
       const W = window.innerWidth;
       const H = window.innerHeight;
+      mediaZoom = heroZoom(W, H, natural);
+      root.style.setProperty('--hero-zoom', String(mediaZoom));
       gsap.set(group, { clearProps: 'transform' });
 
       text.style.fontSize = '100px';
@@ -89,7 +98,7 @@ export function HeroIntro() {
           0,
         )
           .fromTo(veil, { opacity: 1 }, { opacity: 0, duration: 0.15 }, 0.62)
-          .fromTo(media, { scale: 1.12 }, { scale: 1, duration: 0.8, ease: 'power1.out' }, 0)
+          .fromTo(media, { scale: () => mediaZoom }, { scale: 1, duration: 0.8, ease: 'power1.out' }, 0)
           .fromTo(ui, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.8);
 
         // Never hide the callback button behind the animation: focusing into
@@ -120,7 +129,7 @@ export function HeroIntro() {
       cancelled = true;
       mm.revert();
     };
-  }, []);
+  }, [natural]);
 
   return (
     <div className="hero-intro pointer-events-none absolute inset-0 z-10" aria-hidden="true">

@@ -4,6 +4,8 @@ import { Instrument_Sans } from 'next/font/google';
 import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { site } from '@/content/site';
+import { HERO_MAX_DRAW, HERO_ZOOM } from '@/lib/motion';
+import { jpegSize } from '@/lib/image-size';
 import './globals.css';
 
 const sans = Instrument_Sans({
@@ -27,8 +29,15 @@ export const viewport: Viewport = {
  * running, the viewport is >= 768px and motion is allowed. If the intro script
  * has not taken over within 4s, the class is dropped and the finished hero shows.
  * QA: `?motion=reduce` takes the reduced-motion path in browsers that can't emulate it.
+ * Also sets --hero-zoom (see heroZoom in lib/motion.ts) so the first frame is
+ * never drawn past HERO_MAX_DRAW x the photo's natural size.
  */
-const introGate = `(function(){try{var d=document.documentElement;var qaReduce=/[?&]motion=reduce\\b/.test(location.search);if(qaReduce)d.classList.add('qa-reduce');if(!qaReduce&&matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches){d.classList.add('intro');setTimeout(function(){if(!d.dataset.introReady)d.classList.remove('intro')},4000)}}catch(e){}})();`;
+const hero = jpegSize('hero.jpg');
+const zoomGate = hero
+  ? `var c=Math.max(innerWidth/${hero.width},innerHeight/${hero.height});d.style.setProperty('--hero-zoom',String(Math.max(1,Math.min(${HERO_ZOOM},${HERO_MAX_DRAW}/c))));`
+  : '';
+const introGate = `(function(){try{var d=document.documentElement;${zoomGate}`
+  + `var qaReduce=/[?&]motion=reduce\\b/.test(location.search);if(qaReduce)d.classList.add('qa-reduce');if(!qaReduce&&matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches){d.classList.add('intro');setTimeout(function(){if(!d.dataset.introReady)d.classList.remove('intro')},4000)}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

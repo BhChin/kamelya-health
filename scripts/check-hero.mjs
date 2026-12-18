@@ -1,5 +1,7 @@
-// Build-time check: Move 1 magnifies the hero, so it needs a source >= 2400px wide.
-// Warns only; never fails the build.
+// Build-time check for the hero photo. Warns only; never fails the build.
+// Move 1 caps the photo at 1.25x its natural size (lib/motion.ts heroZoom), so a
+// smaller source still works: the intro zoom just shrinks on wide screens.
+// 2400px wide stays the recommendation for sharp full-bleed on large displays.
 import fs from 'node:fs';
 
 const MIN_WIDTH = 2400;
@@ -32,7 +34,7 @@ if (!fs.existsSync(file)) {
   if (width === null) {
     console.warn('\n⚠  Could not read hero.jpg dimensions. Is it a valid JPEG?\n');
   } else if (width < MIN_WIDTH) {
-    console.warn(`\n⚠  hero.jpg is ${width}px wide. Move 1 magnifies it; supply at least ${MIN_WIDTH}px.\n`);
+    console.warn(`\n⚠  hero.jpg is ${width}px wide (recommended ${MIN_WIDTH}px). Move 1 caps the photo at 1.25x natural size, so its zoom is reduced on screens wider than ${Math.round(width * 1.25 / 1.12)}px and the photo may look soft above ${Math.round(width * 1.25)}px.\n`);
   } else {
     console.log(`✓ hero.jpg is ${width}px wide.`);
   }

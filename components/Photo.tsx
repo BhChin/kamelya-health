@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Image from 'next/image';
+import type { CSSProperties } from 'react';
 import { images, type ImageKey } from '@/content/site';
 
 type PhotoProps = {
@@ -8,14 +9,19 @@ type PhotoProps = {
   sizes: string;
   priority?: boolean;
   className?: string;
+  /** Overrides the image's default object-position for this placement. */
+  position?: string;
 };
 
 /**
  * Fills its positioned parent. Renders the real photo once it exists in
  * public/images, otherwise a flat amber placeholder labelled with the filename.
  */
-export function Photo({ name, sizes, priority = false, className = '' }: PhotoProps) {
-  const { file, alt } = images[name];
+export function Photo({ name, sizes, priority = false, className = '', position: override }: PhotoProps) {
+  const { file, alt, position: preset, phonePosition } = images[name];
+  const position = override ?? preset ?? '50% 50%';
+  // A placement override (care cards) wins at every width; otherwise phones may re-centre.
+  const narrow = override ?? phonePosition ?? position;
   const exists = fs.existsSync(path.join(process.cwd(), 'public', 'images', file));
 
   if (exists) {
@@ -26,7 +32,8 @@ export function Photo({ name, sizes, priority = false, className = '' }: PhotoPr
         fill
         sizes={sizes}
         priority={priority}
-        className={`object-cover ${className}`}
+        className={`photo-pos object-cover ${className}`}
+        style={{ '--pos': position, '--pos-phone': narrow } as CSSProperties}
       />
     );
   }
