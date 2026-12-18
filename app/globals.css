@@ -418,6 +418,81 @@ body {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Bloom depth hero: the headline passes behind the patient.           */
+/* ------------------------------------------------------------------ */
+/* The headline is anchored in the photo's own coordinates (the object-fit:
+   cover rect, worked out with container units), so it meets the same spot on
+   the patient at every viewport: line 1 tucks behind his shoulder, line 2
+   sits in front of the cuff. */
+.hero-media {
+  container-type: size;
+  --px: 0.6;
+  --py: 0.2;
+  --fw: max(100cqw, 150cqh);
+  --fh: max(100cqh, 66.6667cqw);
+  --fx: calc((100cqw - var(--fw)) * var(--px));
+  --fy: calc((100cqh - var(--fh)) * var(--py));
+}
+.depth-word {
+  position: absolute;
+  left: max(40px, calc(var(--fx) + var(--fw) * 0.028));
+  top: calc(var(--fy) + var(--fh) * var(--depth-top, 0.36));
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(96px, 17vw, 300px);
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Ink scrim under the headline band only; strength set by --depth-scrim. */
+.depth-scrim {
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(42 32 24 / var(--depth-scrim, 0.5)) 0,
+    rgb(42 32 24 / var(--depth-scrim, 0.5)) var(--depth-band, 62%),
+    rgb(42 32 24 / 0) calc(var(--depth-band, 62%) + 14%)
+  );
+}
+.depth-scrim-cutout {
+  -webkit-mask-image: var(--cutout);
+  mask-image: var(--cutout);
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: var(--pos);
+  mask-position: var(--pos);
+}
+@media (max-width: 767px) {
+  .hero-media {
+    --px: 0.72;
+  }
+  .depth-word {
+    left: 16px;
+    /* Just under the mobile wordmark pill. */
+    top: 76px;
+  }
+  .depth-scrim-cutout {
+    -webkit-mask-position: var(--pos-phone);
+    mask-position: var(--pos-phone);
+  }
+}
+.intro .depth-word,
+.intro .depth-scrim {
+  opacity: 0;
+}
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .intro .depth-word,
+  .intro .depth-scrim {
+    opacity: 1;
+  }
+}
+
 /* Per-photo crop (content/site.ts): --pos, and --pos-phone under 768px. */
 .photo-pos {
   object-position: var(--pos, 50% 50%);

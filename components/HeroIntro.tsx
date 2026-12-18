@@ -77,6 +77,8 @@ export function HeroIntro({ natural }: { natural: Size | null }) {
         ScrollTrigger.addEventListener('refreshInit', layout);
 
         const ui = section.querySelectorAll('.hero-ui');
+        // The finished depth hero fades in (opacity only, so the scrims stay aligned with the cutout).
+        const depth = section.querySelectorAll('.depth-word, .depth-scrim');
         const media = section.querySelector('.hero-media');
 
         const tl = gsap.timeline({
@@ -100,6 +102,7 @@ export function HeroIntro({ natural }: { natural: Size | null }) {
         )
           .fromTo(veil, { opacity: 1 }, { opacity: 0, duration: 0.15 }, 0.62)
           .fromTo(media, { scale: () => mediaZoom }, { scale: 1, duration: 0.8, ease: 'power1.out' }, 0)
+          .fromTo(depth, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'power1.out' }, 0.7)
           .fromTo(ui, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.8);
 
         // Never hide the callback button behind the animation: focusing into
