@@ -67,7 +67,7 @@ export function VideoFrame({ url, title, children }: Props) {
   if (playing && url) {
     const embed = toEmbed(url);
     return embed.kind === 'file' ? (
-      <video src={embed.src} controls autoPlay playsInline className="absolute inset-0 h-full w-full bg-ink object-contain" />
+      <video src={embed.src} controls autoPlay playsInline preload="none" className="absolute inset-0 h-full w-full bg-ink object-contain" />
     ) : (
       <iframe
         src={embed.src}

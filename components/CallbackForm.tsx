@@ -42,7 +42,7 @@ export function CallbackForm({ defaultRole, submitLabel = 'Request a call back' 
       <div ref={statusRef} tabIndex={-1} role="status" className="rounded-card bg-ivory p-7 md:p-9">
         <p className="display text-[clamp(2rem,4vw,3rem)]">Thank you.</p>
         <p className="mt-3 text-[20px]">
-          We’ll call you back. If it’s urgent, call us now:{' '}
+          We call back the same business day. For anything urgent, call{' '}
           <a href={`tel:${site.phone.tel}`} className="font-medium underline underline-offset-4">
             {site.phone.display}
           </a>
@@ -103,6 +103,13 @@ export function CallbackForm({ defaultRole, submitLabel = 'Request a call back' 
         Please don’t include medical details here. We’ll ask on the phone.
       </p>
       <Submit label={submitLabel} />
+      <p className="text-[18px] leading-snug text-mute">
+        We call back the same business day. For anything urgent, call{' '}
+        <a href={`tel:${site.phone.tel}`} className="font-medium underline underline-offset-4">
+          {site.phone.display}
+        </a>
+        .
+      </p>
     </form>
   );
 }

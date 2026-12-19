@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 import { CallbackForm } from '@/components/CallbackForm';
-import { Confirm } from '@/lib/confirm';
 import { site } from '@/content/site';
 
 export const metadata: Metadata = {
   title: `Request a call back | ${site.name}`,
-  description: `Leave your name and number and ${site.name} will call you. Or call ${site.phone.display}.`,
+  description: `Leave your name and number and ${site.name} will call you back the same business day. Or call ${site.phone.display}.`,
 };
 
 export default function ContactPage() {
@@ -21,18 +20,19 @@ export default function ContactPage() {
           >
             {site.phone.display}
           </a>
+          <p className="mt-4 max-w-[40ch] text-[18px] text-mute">
+            {site.hours.long} {site.afterHours}
+          </p>
 
           <section id="area" aria-labelledby="area-title" className="mt-16 scroll-mt-28">
             <h2 id="area-title" className="display text-[clamp(2rem,3.5vw,3rem)]">
-              Check your area
+              Where we come to you
             </h2>
+            <p className="mt-4 max-w-[40ch] text-[20px]">We serve all of {site.region}.</p>
             <p className="mt-4 max-w-[40ch] text-[20px]">
-              We visit homes across {site.region}: houses, assisted living, memory care, board and cares, group homes.
+              In the home, and in facilities: assisted and independent living, memory care units, board and cares, group homes. In some cases, virtually.
             </p>
-            <p className="mt-4 max-w-[40ch] text-[20px]">
-              <Confirm note="ZIP codes / areas served in San Diego County">{site.zips.join(', ')}</Confirm>
-            </p>
-            <p className="mt-4 max-w-[40ch] text-[20px] text-mute">Not sure? Ask when we call.</p>
+            <p className="mt-4 max-w-[40ch] text-[20px] text-mute">Free consultations, free in-home safety evaluations and free initial screenings.</p>
           </section>
         </div>
 

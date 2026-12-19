@@ -3,11 +3,13 @@
 import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MOTION_ANY, dur, ease, qaReduced, stagger } from '@/lib/motion';
+import { MOTION_ANY, dur, ease, qaReduced } from '@/lib/motion';
 
 /**
- * Each row, stagger.loose apart, once: its rule draws left to right, then its
- * title rises from the mask and its number fades in.
+ * Each row once, when it is 15% into view: its rule draws left to right, then
+ * its title rises from the mask and its number fades in. One trigger per row,
+ * not one for the section: on a phone the section is taller than the screen,
+ * and rows still below the fold would otherwise be caught mid-rise.
  */
 export function StepsMotion() {
   useEffect(() => {
@@ -17,9 +19,9 @@ export function StepsMotion() {
     const mm = gsap.matchMedia();
     mm.add(MOTION_ANY, () => {
       const rows = Array.from(document.querySelectorAll<HTMLElement>('#steps [data-step]'));
-      const tl = gsap.timeline({ scrollTrigger: { trigger: '#steps', start: 'top 70%', toggleActions: 'play none none none' } });
-      rows.forEach((row, i) => {
-        const at = i * stagger.loose;
+      rows.forEach((row) => {
+        const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 85%', toggleActions: 'play none none none' } });
+        const at = 0;
         const rule = row.querySelector('.step-rule');
         const title = row.querySelector('.line-rise');
         const num = row.querySelector('.step-num');

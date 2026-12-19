@@ -1,189 +1,210 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { LotusMark } from './LotusMark';
 import { getLenis } from '@/lib/smooth';
+import { currentVariant, onReplay } from './preloader/controller';
+import { bigName } from './preloader/bigName';
+import { DEFAULT_VARIANT, type PreloaderVariant, type VariantId } from './preloader/variant';
 
 const SESSION_KEY = 'kamelya:preloaded';
-const ORIGIN = '455 470'; // every lotus petal grows from this point
-const WIPE = '#F8E6D2'; // soft peach: 1.13:1 against the ivory ground
-const WIPE_PETAL = 'M0 -100 C60 -40 60 50 0 100 C-60 50 -60 -40 0 -100Z';
-const HERO_WAIT_MS = 1200; // longest extra hold on peach while the hero gets ready
-const WIPE_AT = 1.05; // bloom 0.90 + hold 0.15
-const REVEAL_AT = 1.75;
+const FONT_WAIT_MS = 400; // longest the name waits for Instrument Sans; the bloom runs meanwhile
+const HERO_WAIT_MS = 1000; // longest extra hold on the lockup while the hero photo loads
 
-// [petal id, starting rotation, start time]
-const BLOOM: ReadonlyArray<readonly [string, number, number]> = [
-  ['petal-low-left', 70, 0],
-  ['petal-low-right', -70, 0],
-  ['petal-mid-left', 45, 0.1],
-  ['petal-mid-right', -45, 0.1],
-  ['petal-upper-left', 25, 0.2],
-  ['petal-upper-right', -25, 0.2],
-  ['petal-top', 0, 0.3],
-];
+const VARIANTS: Record<VariantId, PreloaderVariant> = { c: bigName };
 
-/** The wipe petal is 45 units wide at its middle; this scale always covers the viewport. */
-const coverScale = () => Math.hypot(window.innerWidth, window.innerHeight) / 45;
+interface Run {
+  seq: number;
+  variant: VariantId;
+  /** Asked for on purpose: ignores the session flag and reduced motion. */
+  replay: boolean;
+}
 
 /**
- * "Bloom, then wipe": the lotus blooms petal by petal on ivory, one soft peach
- * petal-shaped wipe fills the screen, and the overlay lifts away to reveal the
- * page. About 2.3s.
+ * The preloader: an ivory overlay, the lotus blooming, "Kamelya", then the
+ * exit. The variant (C "Big name", which slides) lives in ./preloader;
+ * this component runs it and the shared parts: the
+ * scroll lock, the font and hero-image waits, and the hand-off.
  *
- * Hard rules (photosensitivity, WCAG 2.3.1): at most one full-screen colour
- * change; consecutive full-screen states within about 1.3:1 of each other; no
- * saturated red, orange or purple at full-screen size; no strobing, pulsing or
- * repeated scale bounces.
+ * `preloader:done` fires at the START of the exit so the hero's entrance plays
+ * underneath as the overlay leaves. The session flag is set and ScrollTrigger
+ * refreshed at that same moment; the element is removed when the exit ends.
  *
  * Once per session. The overlay is in the server HTML; a pre-paint script in
  * <head> puts `no-preloader` on <html> on repeat visits and under reduced
  * motion, and a CSS animation hides it after 3s if this script never runs.
+ * `replayPreloader()` (./preloader/controller) mounts a fresh one on demand.
  * Decorative: aria-hidden, nothing focusable.
  */
 export function Preloader() {
-  const [done, setDone] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const markRef = useRef<SVGSVGElement>(null);
+  const [run, setRun] = useState<Run | null>(null);
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
     const html = document.documentElement;
-    const el = rootRef.current;
-    const mark = markRef.current;
-    if (!el || !mark) return;
-    if (html.classList.contains('no-preloader')) {
-      setDone(true);
-      return;
-    }
+    if (html.classList.contains('no-preloader')) setHidden(true);
+    else setRun({ seq: 0, variant: currentVariant(), replay: false });
+
+    return onReplay(({ seq, variant }) => {
+      html.classList.remove('no-preloader');
+      setHidden(false);
+      setRun({ seq, variant, replay: true });
+    });
+  }, []);
+
+  const onDone = useCallback(() => setHidden(true), []);
+
+  if (hidden) return null;
+  // Keyed by run: a replay unmounts the old overlay (killing its timeline) and mounts a fresh one.
+  return <Overlay key={run?.seq ?? 0} run={run} onDone={onDone} />;
+}
+
+/**
+ * Pauses `tl` at `at` until `arm` calls back or `maxMs` pass, whichever is
+ * first; `before` runs right before the timeline resumes. Returns a canceller.
+ */
+function holdAt(
+  tl: gsap.core.Timeline,
+  at: number,
+  maxMs: number,
+  arm: (go: () => void) => (() => void) | void,
+  before?: () => void,
+) {
+  let timer = 0;
+  let disarm: (() => void) | void;
+  let released = false;
+  const cancel = () => {
+    window.clearTimeout(timer);
+    disarm?.();
+  };
+  tl.addPause(at, () => {
+    const go = () => {
+      if (released) return;
+      released = true;
+      cancel();
+      before?.();
+      tl.play();
+    };
+    timer = window.setTimeout(go, maxMs);
+    disarm = arm(go);
+  });
+  return cancel;
+}
+
+function Overlay({ run, onDone }: { run: Run | null; onDone: () => void }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const lotusRef = useRef<SVGSVGElement>(null);
+  const nameRef = useRef<HTMLDivElement>(null);
+  // Before the variant is resolved (server HTML, hydration) the default's markup stands in, hidden.
+  const variant = VARIANTS[run?.variant ?? DEFAULT_VARIANT];
+
+  useEffect(() => {
+    const html = document.documentElement;
+    const root = rootRef.current;
+    const lotus = lotusRef.current;
+    const name = nameRef.current;
+    const lockup = root?.querySelector<HTMLElement>('[data-lockup]');
+    if (!run || !root || !lotus || !name || !lockup) return;
 
     gsap.registerPlugin(ScrollTrigger);
     let finished = false;
-    let holdTimer = 0;
-    let heroImg: HTMLImageElement | null = null;
+    let handedOff = false;
 
     const unlock = () => {
       html.style.overflow = '';
       getLenis()?.start();
     };
-    const finish = () => {
-      if (finished) return;
-      finished = true;
+    const lock = () => {
+      html.style.overflow = 'hidden';
+      getLenis()?.stop();
+    };
+    // The exit starts: the page underneath takes over while the overlay leaves.
+    const handOff = () => {
+      if (handedOff) return;
+      handedOff = true;
       try {
         sessionStorage.setItem(SESSION_KEY, '1');
       } catch {
         /* storage blocked: it simply plays again next load */
       }
-      html.classList.add('no-preloader'); // hides the overlay at once; React removes it next
-      setDone(true);
       unlock();
+      ScrollTrigger.refresh();
       window.dispatchEvent(new Event('preloader:done'));
+    };
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      handOff();
+      html.classList.add('no-preloader'); // hides the overlay at once; React removes it next
+      onDone();
     };
 
     // The CSS failsafe already hid the overlay (this script arrived very late).
-    if (getComputedStyle(el).visibility === 'hidden') {
+    if (!run.replay && getComputedStyle(root).visibility === 'hidden') {
       finish();
       return;
     }
-    el.style.animation = 'none'; // JS has taken over from the failsafe
-    html.style.overflow = 'hidden';
+    root.style.animation = 'none'; // JS has taken over from the failsafe
 
-    const petal = (id: string) => mark.querySelector<SVGPathElement>(`#${id}`);
-    const top = petal('petal-top');
-    const wipe = el.querySelector<SVGPathElement>('[data-wipe]');
+    if (run.replay) {
+      window.scrollTo(0, 0);
+      getLenis()?.scrollTo(0, { immediate: true, force: true });
+      window.dispatchEvent(new Event('preloader:replay'));
+    }
+    lock();
 
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: finish });
-
-    // Lenis is created in a later effect of the same commit, so stop it on the first tick.
+    const tl = variant.build({ root, lockup, lotus, name });
+    tl.eventCallback('onComplete', finish);
+    // On first load Lenis is created in a later effect of the same commit, so stop it again on the first tick.
     tl.call(() => getLenis()?.stop(), [], 0.01);
 
-    // A. Bloom, 0.00 to 0.90
-    BLOOM.forEach(([id, rotation, at]) => {
-      const p = petal(id);
-      if (!p) return;
-      const stroked = p === top;
-      tl.fromTo(
-        p,
-        { scale: 0, rotation, svgOrigin: ORIGIN, ...(stroked ? { opacity: 0 } : {}) },
-        { scale: 1, rotation: 0, svgOrigin: ORIGIN, duration: 0.6, ...(stroked ? { opacity: 1 } : {}) },
-        at,
-      );
-    });
+    // Fonts first: the name never shows in a fallback face. The bloom runs during the wait.
+    const fonts = document.fonts;
+    const cancelFontWait =
+      fonts && fonts.status !== 'loaded'
+        ? holdAt(tl, variant.nameAt, FONT_WAIT_MS, (go) => {
+            fonts.ready.then(go, go);
+          })
+        : () => {};
 
-    // B. Hold, 0.90 to 1.05
-
-    // C. The one wipe, 1.05 to 1.75; the lotus keeps its colours and grows a little.
-    const wipeTween = gsap.fromTo(
-      wipe,
-      { scale: 0, rotation: -10, svgOrigin: '0 0' },
-      { scale: coverScale, rotation: 0, svgOrigin: '0 0', duration: 0.7, ease: 'power2.inOut' },
+    // Never hold the page hostage: wait on the lockup for the hero photo, but only so long.
+    const cancelHeroWait = holdAt(
+      tl,
+      variant.exitAt,
+      HERO_WAIT_MS,
+      (go) => {
+        const img = document.querySelector<HTMLImageElement>('#hero .hero-plate img');
+        if (!img || img.complete) {
+          go();
+          return;
+        }
+        img.addEventListener('load', go);
+        img.addEventListener('error', go);
+        return () => {
+          img.removeEventListener('load', go);
+          img.removeEventListener('error', go);
+        };
+      },
+      handOff,
     );
-    tl.add(wipeTween, WIPE_AT);
-    tl.fromTo(mark, { scale: 1 }, { scale: 1.1, transformOrigin: '50% 50%', duration: 0.7, ease: 'power2.inOut' }, WIPE_AT);
 
-    // The page is unlocked and re-measured under the cover, so nothing moves once it lifts.
-    const stopWaiting = () => {
-      window.clearTimeout(holdTimer);
-      heroImg?.removeEventListener('load', check);
-      heroImg?.removeEventListener('error', check);
-    };
-    const reveal = () => {
-      stopWaiting();
-      unlock();
-      ScrollTrigger.refresh();
-      tl.play();
-    };
-    // Ready when the hero photo has loaded.
-    function check() {
-      if (!heroImg || heroImg.complete) reveal();
-    }
-
-    // Never hold the page hostage: wait on peach for the hero, but only so long.
-    tl.addPause(REVEAL_AT, () => {
-      heroImg = document.querySelector<HTMLImageElement>('#hero .hero-plate img');
-      heroImg?.addEventListener('load', check);
-      heroImg?.addEventListener('error', check);
-      holdTimer = window.setTimeout(reveal, HERO_WAIT_MS);
-      check();
-    });
-
-    // D. Reveal, 1.75 to 2.35: the overlay lifts; the lotus fades over the last 0.25s.
-    // The rounded trailing edge is only added now: at rest it would let the page show at the corners.
-    tl.set(el, { borderRadius: '0 0 32px 32px' }, REVEAL_AT);
-    tl.to(el, { yPercent: -100, duration: 0.6, ease: 'power3.inOut' }, REVEAL_AT);
-    tl.to(mark, { opacity: 0, duration: 0.25, ease: 'none' }, REVEAL_AT + 0.35);
-
-    // Start states are set; show the layers the stylesheet kept hidden until now.
-    gsap.set([mark, wipe], { visibility: 'visible' });
-
-    const onResize = () => {
-      wipeTween.invalidate();
-      if (wipeTween.progress() === 1) gsap.set(wipe, { scale: coverScale(), svgOrigin: '0 0' });
-    };
-    window.addEventListener('resize', onResize);
+    // Start states are set; show the lockup the stylesheet kept hidden until now.
+    gsap.set(lockup, { visibility: 'visible' });
+    tl.play(0);
 
     return () => {
-      window.removeEventListener('resize', onResize);
-      stopWaiting();
+      cancelFontWait();
+      cancelHeroWait();
       tl.kill();
       if (!finished) unlock();
     };
-  }, []);
+  }, [run, variant, onDone]);
 
-  if (done) return null;
-
+  const Lockup = variant.Lockup;
   return (
-    <div id="preloader" ref={rootRef} aria-hidden="true">
-      <svg className="preloader-layer absolute inset-0 h-full w-full" width="100%" height="100%">
-        {/* Origin at the centre of the screen; one user unit is one pixel. */}
-        <svg x="50%" y="50%" overflow="visible">
-          <path data-wipe d={WIPE_PETAL} fill={WIPE} />
-        </svg>
-      </svg>
-      <div className="absolute inset-0 grid place-items-center">
-        <LotusMark ref={markRef} className="preloader-layer block h-auto w-[min(38vw,260px)]" />
-      </div>
+    <div id="preloader" ref={rootRef} aria-hidden="true" data-preloader-variant={variant.id}>
+      <Lockup lotus={lotusRef} name={nameRef} />
     </div>
   );
 }

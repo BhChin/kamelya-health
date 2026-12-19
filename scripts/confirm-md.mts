@@ -1,89 +1,67 @@
-// Generates CONFIRM.md: every CLIENT-CONFIRM item in the site.
+// Generates CONFIRM.md: what Kamelya still needs to confirm or supply, and
+// what was filled from their current site so they can check it.
 // Run with `npm run confirm` (Node 22.18+/24 strips the TypeScript types natively).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, pending, images } from '../content/site.ts';
-import { care, careSlugs } from '../content/care.ts';
+import { site, addressLine } from '../content/site.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-function sourceFiles(dir: string): string[] {
-  return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((d) => {
-    const rel = path.join(dir, d.name);
-    if (d.isDirectory()) return sourceFiles(rel);
-    return /\.(tsx?|mts)$/.test(d.name) ? [rel] : [];
-  });
-}
+const FILLED_ON = '18 December 2026';
+const SOURCE = 'kamelyahealth.com';
 
-const sections: { title: string; items: string[] }[] = [];
+/** Everything taken from the client's current site, for them to check. */
+const filled: string[] = [
+  `Legal name: ${site.legalName}. Founded ${site.since}. ${site.ownership}. (footer, about, metadata)`,
+  `Phone ${site.phone.display}, fax ${site.fax.display}, email ${site.email}. (footer, /refer, /contact)`,
+  `Address: ${addressLine}, linked to Google Maps directions. (footer, structured data)`,
+  `Office hours: ${site.hours.long} Live open/closed line in Pacific time. (footer, /contact)`,
+  `After hours, as published: "${site.afterHours}" (footer, /contact)`,
+  `Service area: all of ${site.region}, in the home and in facilities (assisted and independent living, memory care units, board and cares, group homes; in some cases virtually). The planned ZIP list was removed. (/refer, /contact, footer)`,
+  `Payment, as published: "${site.payment}" (/refer)`,
+  `Free consultations, free in-home safety evaluations, free initial screenings; call back the same business day. (home steps, /contact, call-back forms)`,
+  `Credentials as labels only: ${site.credentials.join(', ')}. (footer)`,
+  `Sister clinic: ${site.sisterClinic} in Mission Valley. (/care/behavioral-health)`,
+  'The three home-page steps: Call, We visit, Care begins. No timeframe stated.',
+  'About page: ownership and history, where care is given, the list of services, the behavioral health and recovery program, help with placement and veterans programs, and the published mission statement.',
+  'Care pages: nursing, therapy (physical, occupational, speech), behavioral health (including Torrey Coast and TMS), wound care, fall prevention (without the old site\'s 2015 fall statistics), care management, developmental disabilities. The two "first/only in San Diego County" claims are worded as Kamelya\'s own.',
+  'Video: the 2020 promotional video from the current site, loaded only on click. The section is now headed "Meet Kamelya." because it is not a testimonial.',
+  'Dementia care links to the behavioral health page, which covers dementia and Alzheimer\'s disease.',
+];
 
-// 1. Facts in content/site.ts that are still empty.
-const facts = (Object.keys(pending) as (keyof typeof pending)[]).filter((k) => {
-  const v = site[k];
-  return Array.isArray(v) ? v.length === 0 : !v;
-});
-sections.push({ title: 'Facts (content/site.ts)', items: facts.map((k) => `**${k}**: ${pending[k]}`) });
+/** Still open, with the page each affects. */
+const open: string[] = [
+  `Office location: the old site's page titles say La Mesa but its published address is ${addressLine.replace(', Suite 480', '').replace(', CA', '')}. Confirm which is current. (footer, about, metadata, structured data)`,
+  'State license number, Medicare provider number, and the exact wording of the Joint Commission accreditation. (footer credentials row)',
+  'List of specific insurance plans accepted, if the client wants them named. (/refer)',
+  'Typical time from first call to first visit. (home page steps)',
+  'Which languages the clinicians speak. (/care/nursing says "multilingual clinicians")',
+  'Rights to reuse the 2020 promotional video (produced and hosted by the current site vendor), and whether its "Serving La Mesa and the surrounding areas" wording is still accurate. Hide the section if the client says no. (home page, "Meet Kamelya")',
+  'Owners\' names, a founding story in their own words, and a portrait photo. None of this is on the old site. (/about)',
+  'Patient or family testimonials. The old site has a heading for them but none underneath. (home page)',
+  'License to reuse the stock photography from the old site on the new one. (every photo)',
+  'A vector version of the lotus logo. (preloader, nav, footer)',
+];
 
-// 2. Service pages.
-const careItems: string[] = [];
-for (const slug of careSlugs) {
-  const p = care[slug];
-  if (!p.visit) careItems.push(`**/care/${slug}**: what a visit looks like (who comes, what they do, how often)`);
-  if (p.claim) careItems.push(`**/care/${slug}**: basis for the claim "${p.claim}"`);
-  careItems.push(`**/care/${slug}**: statement line "${p.statement}"${p.detail ? ` and detail "${p.detail}"` : ''}`);
-}
-careItems.push('**Dementia care** has no detail page; the footer links it to /contact. Add a page?');
-sections.push({ title: 'Service pages (content/care.ts)', items: careItems });
-
-// 3. Inline <Confirm note="..."> placeholders in components and pages.
-const notes = new Set<string>();
-for (const file of [...sourceFiles('app'), ...sourceFiles('components')]) {
-  const src = fs.readFileSync(path.join(root, file), 'utf8');
-  for (const m of src.matchAll(/note[=:]\s*(?:"([^"]+)"|'([^']+)')/g)) {
-    notes.add(`${m[1] ?? m[2]} (${file.replace(/\\/g, '/')})`);
-  }
-}
-sections.push({ title: 'Inline placeholders', items: [...notes].sort() });
-
-// 4. Photography.
-const missing = Object.values(images)
-  .filter((img) => !fs.existsSync(path.join(root, 'public', 'images', img.file)))
-  .map((img) => `\`public/images/${img.file}\` (alt: "${img.alt}")`);
-sections.push({
-  title: 'Photography',
-  items: [
-    'Confirm license to reuse the existing stock photography on the new site.',
-    'A `hero.jpg` original at least 2400px wide would stay sharp on large screens (current file is 1920px; the build warns).',
-    'Approve the alt text written for each photo (`content/site.ts`).',
-    '`therapy.jpg` shows a clinic with equipment, not a home. Swap for an in-home therapy photo?',
-    '`role-referrer.jpg` shows an office meeting with a man in a tie, which may not read as a clinician or case manager. Swap?',
-    '`video-poster.jpg` shows a hospital-style bed and gown. Fine as a poster, or prefer an at-home scene?',
-    ...missing.map((m) => `Missing: ${m}`),
-  ],
-});
-
-// 5. Everything else.
-sections.push({
-  title: 'Brand, copy and delivery',
-  items: [
-    'Vector lotus logo to replace the placeholder wordmark (`public/logo.svg`, nav, mobile wordmark).',
-    'Role switch sentences (components/Roles.tsx) were written for the build: approve or replace.',
-    'Callback form delivery: requests are validated and logged only (app/actions.ts). Choose an approved, HIPAA-appropriate destination.',
-    'Testimonial video: hosting choice. YouTube plays via youtube-nocookie and Vimeo with dnt=1, loaded only on click; self-hosted files avoid third parties entirely.',
-  ],
-});
-
-const today = new Date().toISOString().slice(0, 10);
 const md = [
   '# CLIENT-CONFIRM',
   '',
-  `Everything Kamelya still needs to confirm or supply. Generated by \`npm run confirm\` on ${today}; do not edit by hand.`,
+  `What Kamelya still needs to confirm or supply. Generated by \`npm run confirm\`; edit the lists in \`scripts/confirm-md.mts\`, not this file.`,
   '',
-  'In development these show with a magenta outline. In production, empty items are left out.',
+  'In development, unconfirmed items show with a magenta outline. In production, empty items are left out.',
   '',
-  ...sections.flatMap((s) => [`## ${s.title}`, '', ...(s.items.length ? s.items.map((i) => `- [ ] ${i}`) : ['- Nothing outstanding.']), '']),
+  `## Filled on ${FILLED_ON} from ${SOURCE}`,
+  '',
+  'Taken from every page of the current site, including its structured data. Please check these too.',
+  '',
+  ...filled.map((i) => `- ${i}`),
+  '',
+  '## Still open',
+  '',
+  ...open.map((i, n) => `${n + 1}. [ ] ${i}`),
+  '',
 ].join('\n');
 
 fs.writeFileSync(path.join(root, 'CONFIRM.md'), md);
-console.log(`CONFIRM.md written: ${sections.reduce((n, s) => n + s.items.length, 0)} items.`);
+console.log(`CONFIRM.md written: ${open.length} open items, ${filled.length} filled.`);

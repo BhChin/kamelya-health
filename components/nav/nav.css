@@ -1,0 +1,573 @@
+/* ------------------------------------------------------------------ */
+/* Navigation (components/Nav.tsx).                                    */
+/* One frosted ivory surface. Phones (< 768px): a top pill, a docked   */
+/* bar and a sheet. Desktop: a pill that compacts after the hero and   */
+/* grows into the menu. Without JS this CSS holds every state; once   */
+/* Nav.tsx adds .nav-js, GSAP owns the pill's x, width and height.     */
+/* ------------------------------------------------------------------ */
+.nav-root {
+  display: contents;
+  --nav-surface: rgb(251 246 238 / 0.82);
+  --nav-surface-open: rgb(251 246 238 / 0.94);
+  --nav-line: rgb(42 32 24 / 0.1);
+  --nav-wash: rgb(42 32 24 / 0.06);
+  --nav-panel-w: min(560px, calc(100vw - 32px));
+  --nav-ease: var(--ease-inout);
+}
+.nav-pill,
+.nav-top-pill,
+.nav-dock-bar,
+.nav-sheet {
+  box-sizing: border-box;
+  border: 1px solid var(--nav-line);
+  background: var(--nav-surface);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  color: var(--ink);
+}
+
+/* The lockup: lotus in its own colours, the wordmark beside it. */
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 48px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav-lotus {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 24px;
+}
+.nav-lotus svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.nav-word {
+  display: block;
+  max-width: 120px;
+  margin-left: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* The menu button: a 44px circle, two lines that fold into an X. */
+.nav-menu-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.25s;
+}
+.nav-burger {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 14px;
+}
+.nav-burger i {
+  position: absolute;
+  left: 0;
+  width: 20px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.35s var(--ease-soft);
+}
+.nav-burger i:first-child {
+  top: 0;
+}
+.nav-burger i:last-child {
+  bottom: 0;
+}
+.nav-menu-btn[aria-expanded='true'] .nav-burger i:first-child,
+.nav-burger.is-x i:first-child {
+  transform: translateY(6px) rotate(45deg);
+}
+.nav-menu-btn[aria-expanded='true'] .nav-burger i:last-child,
+.nav-burger.is-x i:last-child {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* ---------------------------------------------------------------- */
+/* The menu's contents (MenuContents.tsx), shared by panel and sheet. */
+/* ---------------------------------------------------------------- */
+.menu-main {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.menu-main > li + li {
+  border-top: 1px solid var(--nav-line);
+}
+.menu-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  color: var(--ink);
+  font-size: clamp(32px, 3.2vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-decoration: none;
+}
+.menu-petal {
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  width: 14px;
+  height: 11px;
+  margin-top: -6px;
+  opacity: 0;
+  transform: scale(0);
+  transform-origin: 100% 60%;
+  transition:
+    transform 0.3s var(--ease-soft),
+    opacity 0.3s;
+}
+.menu-link-text {
+  transition: transform 0.3s var(--ease-soft);
+}
+.menu-arrow {
+  flex: none;
+  margin-left: auto;
+  color: rgb(42 32 24 / 0.4);
+  transition:
+    transform 0.3s var(--ease-soft),
+    color 0.3s;
+}
+.menu-link:focus-visible {
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+.menu-link:focus-visible .menu-link-text {
+  transform: translateX(10px);
+}
+.menu-link:focus-visible .menu-petal {
+  opacity: 1;
+  transform: scale(1);
+}
+.menu-link:focus-visible .menu-arrow {
+  color: var(--accent);
+  transform: translateX(4px);
+}
+.menu-sub {
+  margin-top: 20px;
+}
+.menu-sub-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(42 32 24 / 0.65);
+}
+.menu-sub-label::before {
+  content: '';
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--amber);
+}
+.menu-sub-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.menu-sub-list a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  color: rgb(42 32 24 / 0.75);
+  font-size: 16px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.menu-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--nav-line);
+  color: rgb(42 32 24 / 0.65);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.menu-foot a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-menu-btn:hover {
+    background: var(--nav-wash);
+  }
+  .menu-link:hover .menu-link-text {
+    transform: translateX(10px);
+  }
+  .menu-link:hover .menu-petal {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .menu-link:hover .menu-arrow {
+    color: var(--accent);
+    transform: translateX(4px);
+  }
+  .menu-sub-list a:hover,
+  .menu-foot a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Phones                                                            */
+/* ---------------------------------------------------------------- */
+.nav {
+  display: none;
+}
+.nav-top {
+  position: fixed;
+  z-index: 40;
+  top: 12px;
+  left: 12px;
+  transition:
+    transform 0.4s var(--nav-ease),
+    opacity 0.3s;
+}
+.nav-top[data-hidden] {
+  transform: translateY(-130%);
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-top-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 18px 0 12px;
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav-dock {
+  position: fixed;
+  z-index: 60;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+.nav-dock-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 56px;
+  padding: 0 5px;
+  border-radius: 999px;
+}
+.nav-dock .btn {
+  --btn-h: 44px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 17px;
+}
+.nav-dock .btn-outline {
+  --btn-fill: var(--ink);
+  --btn-fill-fg: var(--ivory);
+  border-color: rgb(42 32 24 / 0.35);
+}
+@media (max-width: 359px) {
+  .nav-dock .btn {
+    padding-left: 12px;
+    padding-right: 12px;
+    font-size: 16px;
+  }
+}
+.nav-sheet {
+  position: fixed;
+  z-index: 50;
+  left: 0;
+  right: 0;
+  top: 24px;
+  bottom: 0;
+  border-bottom: 0;
+  border-radius: 32px 32px 0 0;
+  background: rgb(251 246 238 / 0.97);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  transform: translateY(100%);
+  visibility: hidden;
+  transition: visibility 0s 0.35s;
+}
+.nav-root[data-open] .nav-sheet {
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.nav-sheet-inner {
+  padding: 12px 24px calc(56px + 12px + 28px + env(safe-area-inset-bottom, 0px));
+}
+.nav-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  margin: 0 -8px 12px;
+}
+.nav-sheet .menu-link {
+  font-size: clamp(34px, 9vw, 44px);
+}
+.nav-sheet .menu-sub-list {
+  grid-template-columns: 1fr;
+}
+.nav-sheet .menu-sub-list a {
+  min-height: 48px;
+}
+.nav-sheet .menu-foot {
+  flex-direction: column;
+  margin-top: 24px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Desktop                                                           */
+/* ---------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .nav-top,
+  .nav-sheet,
+  .nav-dock {
+    display: none;
+  }
+  /* Without JS: centred, or docked right when compact (always below 1024px).
+     With JS (.nav-js): one fixed anchor at the left edge, and GSAP moves it
+     with a pixel x. `contain` keeps the pill's per-frame size changes from
+     reaching the rest of the page. */
+  .nav {
+    display: block;
+    position: fixed;
+    z-index: 50;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    contain: layout paint;
+  }
+  .nav-root[data-compact]:not(.nav-js) .nav {
+    left: auto;
+    right: 16px;
+    transform: none;
+  }
+  .nav-root.nav-js .nav {
+    left: 0;
+    transform: none;
+  }
+  /* The pill is the panel: a 64px row at rest, grown by Nav.tsx when open. */
+  .nav-pill {
+    position: relative;
+    height: 64px;
+    border-radius: 32px;
+    overflow: hidden;
+    transition: background-color 0.3s;
+  }
+  /* --nav-panel-h is the panel's measured height (Nav.tsx sets it on open). */
+  .nav-root[data-open] .nav-pill {
+    width: var(--nav-panel-w);
+    height: calc(64px + var(--nav-panel-h, 0px));
+    background: var(--nav-surface-open);
+  }
+  .nav-row {
+    display: flex;
+    align-items: center;
+    height: 62px;
+    padding: 0 7px;
+  }
+  /* Left: the lockup, links and "Call me back" at their natural width. With
+     JS the pill's width is set in pixels and this part takes what is left;
+     whatever does not fit is clipped by the pill (overflow hidden). */
+  .nav-start {
+    flex: none;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+  }
+  .nav-js .nav-start {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .nav-start-inner {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: max-content;
+  }
+  /* Right: the phone button, held to the pill's right edge; the menu button
+     sits 8px to its left, over the space the lockup's wordmark leaves. */
+  .nav-end {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin-left: 8px;
+  }
+  .nav-call {
+    flex: none;
+  }
+
+  /* Links, expanded only: 17px, 32px apart, one soft pill sliding behind them. */
+  .nav-links {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: none;
+    margin: 0 8px 0 12px;
+    padding: 0;
+    list-style: none;
+  }
+  .nav-links a,
+  .nav-quiet {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .nav-links a[aria-current='page']::after,
+  .nav-quiet[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+  .nav-ind {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 48px;
+    border-radius: 999px;
+    background: var(--nav-wash);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .nav-quiet {
+    flex: none;
+    margin-right: 4px;
+  }
+
+  /* The menu button: compact only. */
+  .nav .nav-menu-btn {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 8px);
+    margin-top: -22px;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* No JS, compact: the lockup's lotus, the menu button, the phone button. */
+  .nav-root[data-compact]:not(.nav-js) .nav-word,
+  .nav-root[data-compact]:not(.nav-js) .nav-links,
+  .nav-root[data-compact]:not(.nav-js) .nav-quiet {
+    display: none;
+  }
+  .nav-root[data-compact]:not(.nav-js) .nav-start {
+    padding-right: 56px;
+  }
+  .nav-root[data-compact]:not(.nav-js) .nav .nav-menu-btn {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* The panel: inside the pill, right-aligned at its final width, revealed
+     by the pill's grow (overflow hidden). */
+  .nav-panel {
+    position: absolute;
+    top: 62px;
+    right: 0;
+    width: calc(var(--nav-panel-w) - 2px);
+    max-height: calc(100vh - 16px - 64px - 16px);
+    padding: 8px 24px 20px;
+    overflow: auto;
+    visibility: hidden;
+    transition: visibility 0s 0.35s;
+  }
+  .nav-root[data-open] .nav-panel {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-quiet:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+}
+/* No JS, 768 to 1023px: always compact (Nav.tsx does the same with JS). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .nav-root:not(.nav-js) .nav {
+    left: auto;
+    right: 16px;
+    transform: none;
+  }
+  .nav-root:not(.nav-js) .nav-word,
+  .nav-root:not(.nav-js) .nav-links,
+  .nav-root:not(.nav-js) .nav-quiet {
+    display: none;
+  }
+  .nav-root:not(.nav-js) .nav-start {
+    padding-right: 56px;
+  }
+  .nav-root:not(.nav-js) .nav .nav-menu-btn {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* No motion: every state change is instant and nothing blooms. */
+@media (prefers-reduced-motion: reduce) {
+  .nav-root * {
+    transition: none !important;
+  }
+}
+html.qa-reduce .nav-root * {
+  transition: none !important;
+}

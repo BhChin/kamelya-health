@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PhotoHeader } from '@/components/PhotoHeader';
 import { CallBlock } from '@/components/CallBlock';
-import { Confirm, hasOrDev } from '@/lib/confirm';
 import { care, careSlugs, type CareSlug } from '@/content/care';
 import { site } from '@/content/site';
 
@@ -19,13 +18,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const page = care[slug as CareSlug];
   if (!page) return {};
-  return { title: `${page.title} at home | ${site.name}`, description: page.statement };
+  const description = `${page.statement} ${page.detail ?? ''}`.trim();
+  return {
+    title: `${page.title} at home | ${site.name}`,
+    description,
+    openGraph: { title: `${page.title} at home | ${site.name}`, description },
+  };
 }
 
 export default async function CarePage({ params }: Params) {
   const { slug } = await params;
   const page = care[slug as CareSlug];
   if (!page) notFound();
+
+  const grouped = page.groups.some((g) => g.title);
 
   return (
     <>
@@ -36,31 +42,35 @@ export default async function CarePage({ params }: Params) {
           {page.statement}
         </h2>
         {page.detail && <p className="mt-6 max-w-[40ch] text-[clamp(1.25rem,2vw,1.6rem)] text-mute">{page.detail}</p>}
-        {page.claim && (
-          <p className="mt-6 max-w-[48ch] text-[20px] text-mute">
-            <Confirm note="Basis for Kamelya's 'First in San Diego County' behavioral health claim">{page.claim}</Confirm>
-          </p>
-        )}
+        {page.claim && <p className="mt-6 max-w-[48ch] text-[20px] text-mute">{page.claim}</p>}
       </section>
 
-      {hasOrDev(page.visit ?? null) && (
-        <section aria-labelledby="visit-title" className="px-4 pb-20 md:px-10 md:pb-28">
-          <h2 id="visit-title" className="display text-[clamp(2rem,4vw,3.5rem)]">
-            What a visit looks like
-          </h2>
-          {page.visit ? (
-            <ol className="mt-8 max-w-[52ch] list-decimal space-y-3 pl-6 text-[20px]">
-              {page.visit.map((v) => (
-                <li key={v}>{v}</li>
-              ))}
-            </ol>
-          ) : (
-            <p className="mt-6">
-              <Confirm note={`${page.title}: what a visit looks like (who comes, what they do, how often)`}>{null}</Confirm>
-            </p>
-          )}
-        </section>
-      )}
+      <section aria-labelledby="care-list-title" className="px-4 pb-20 md:px-10 md:pb-28">
+        <h2 id="care-list-title" className="display text-[clamp(2rem,4vw,3.5rem)]">
+          {page.listTitle}
+        </h2>
+        <div className={grouped ? 'mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3' : 'mt-8'}>
+          {page.groups.map((g, i) => (
+            <div key={g.title ?? i} data-no-reveal>
+              {g.title && <h3 className="text-[22px] font-medium tracking-[-0.01em]">{g.title}</h3>}
+              {g.lead && <p className="mt-2 text-[18px] text-mute">{g.lead}</p>}
+              <ul className={`${g.title || g.lead ? 'mt-4' : ''} max-w-[52ch] space-y-2 text-[19px] leading-snug`}>
+                {g.items.map((item) => (
+                  <li key={item} className="flex gap-3">
+                    <span aria-hidden="true" className="mt-[0.65em] h-[6px] w-[6px] flex-none rounded-full bg-accent" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        {page.notes?.map((n) => (
+          <p key={n} className="mt-8 max-w-[52ch] text-[19px] text-mute">
+            {n}
+          </p>
+        ))}
+      </section>
 
       <CallBlock />
     </>

@@ -5,11 +5,12 @@ import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { Preloader } from '@/components/Preloader';
+import { PreloaderDebug } from '@/components/preloader/PreloaderDebug';
 import { Button } from '@/components/ui/Button';
 import { ButtonMotion } from '@/components/ui/ButtonMotion';
 import { Reveals } from '@/components/Reveals';
 import { CursorLabel } from '@/components/CursorLabel';
-import { site } from '@/content/site';
+import { site, addressLine } from '@/content/site';
 import 'lenis/dist/lenis.css';
 import './globals.css';
 
@@ -20,9 +21,46 @@ const sans = Instrument_Sans({
   display: 'swap',
 });
 
+const title = `${site.name} | In-home care in ${site.region}`;
+const description = `Nurses and therapists who come to your door, anywhere in ${site.region}. ${site.ownership} since ${site.since}. Call ${site.phone.display}.`;
+
 export const metadata: Metadata = {
-  title: `${site.name} | In-home care in ${site.region}`,
-  description: 'Nurses and therapists who come to your door, anywhere in San Diego County.',
+  metadataBase: new URL('https://kamelyahealth.vercel.app'),
+  title,
+  description,
+  openGraph: { type: 'website', siteName: site.name, locale: 'en_US', title, description },
+};
+
+/**
+ * LocalBusiness structured data, from the facts in content/site.ts (the
+ * client's published details). Rendered once, in the layout.
+ */
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalBusiness',
+  name: site.name,
+  legalName: site.legalName,
+  url: 'https://kamelyahealth.vercel.app',
+  telephone: site.phone.tel,
+  faxNumber: site.fax.tel,
+  email: site.email,
+  foundingDate: String(site.since),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.locality,
+    addressRegion: site.address.region,
+    postalCode: site.address.postalCode,
+    addressCountry: 'US',
+  },
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: site.hours.open,
+    closes: site.hours.close,
+  },
+  areaServed: { '@type': 'AdministrativeArea', name: site.region },
+  description: `In-home health care at ${addressLine}, serving all of ${site.region}.`,
 };
 
 export const viewport: Viewport = {
@@ -50,6 +88,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: qaGate }} />
         <script dangerouslySetInnerHTML={{ __html: preloaderGate }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body className="font-sans text-ink">
         <Preloader />
@@ -57,20 +96,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </Button>
         <Nav />
-        {/* Phones: the nav is docked at the bottom, so the wordmark sits at the top of every page. */}
-        <a
-          href="/"
-          className="absolute left-4 top-4 z-30 inline-flex min-h-[48px] items-center rounded-full bg-ink px-5 text-[20px] font-semibold tracking-[-0.02em] text-ivory md:hidden"
-        >
-          {site.shortName}
-          <span className="sr-only"> Home Health, home page</span>
-        </a>
         <main id="main">{children}</main>
         <Footer />
         <SmoothScroll />
         <ButtonMotion />
         <Reveals />
         <CursorLabel />
+        <PreloaderDebug />
       </body>
     </html>
   );

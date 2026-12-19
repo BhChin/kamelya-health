@@ -1,39 +1,74 @@
 /**
- * Site facts. Anything we have not been given by Kamelya is `null` and listed
- * in `pending` below so it renders through <Confirm> and lands in CONFIRM.md.
- * Never fill a null with a guess.
+ * Site facts. Filled on 18 December 2026 from the client's current site,
+ * kamelyahealth.com (every page, including its structured data). Anything
+ * Kamelya has not published is `null` and listed in `pending` below so it
+ * renders through <Confirm> and lands in CONFIRM.md. Never fill a null with
+ * a guess.
  */
 
 export const site = {
   name: 'Kamelya Home Health',
+  legalName: 'Kamelya Home Health Inc',
   shortName: 'Kamelya',
   phone: { display: '(619) 303-8341', tel: '+16193038341' },
-  city: 'La Mesa, CA',
+  fax: { display: '(619) 303-8806', tel: '+16193038806' },
+  email: 'info@kamelyahealth.com',
+  /**
+   * The old site's page titles say La Mesa, but its published address and
+   * structured data are in San Diego (Mission Valley, 92108). CONFIRM.md
+   * carries the question; visible copy says San Diego or the county.
+   */
+  city: 'San Diego, CA',
   region: 'San Diego County',
+  address: {
+    street: '3465 Camino Del Rio South, Suite 480',
+    locality: 'San Diego',
+    region: 'CA',
+    postalCode: '92108',
+  },
   since: 2014,
   ownership: 'Locally and veteran-family owned',
+  hours: {
+    /** Short, for the footer. */
+    short: 'Mon to Fri, 8:30 am to 5:00 pm',
+    long: 'Monday to Friday, 8:30 am to 5:00 pm. Closed Saturday and Sunday.',
+    /** 0 = Sunday. Office time zone below. */
+    days: [1, 2, 3, 4, 5],
+    open: '08:30',
+    close: '17:00',
+    timeZone: 'America/Los_Angeles',
+  },
+  /** As the client publishes it. Not a general promise of 24/7 availability. */
+  afterHours: 'Emergency 24/7 after-hours service available.',
+  /** As the client publishes it. */
+  payment: 'We accept Medicare and most other insurance, as well as private pay.',
+  /** Published as labels only; no numbers are published (CONFIRM.md). */
+  credentials: ['State licensed', 'Medicare and Medicaid certified', 'The Joint Commission', 'Certified Senior Advisor'],
+  sisterClinic: 'Torrey Coast Behavioral Health Center',
+  /**
+   * 2020 promotional video about the agency, produced and hosted by the
+   * current site's vendor. Not a testimonial. Rights to reuse: CONFIRM.md.
+   */
+  videoUrl: 'https://videos.hibustudio.com/2020/kamelya-home-health-inc-526915469-7021261408.mp4',
 
-  // CLIENT-CONFIRM
-  address: null as string | null,
-  fax: null as string | null,
-  hours: null as string | null,
+  // CLIENT-CONFIRM: nothing published.
   insurers: [] as string[],
-  zips: [] as string[],
   license: null as string | null,
-  videoUrl: null as string | null,
+  languages: [] as string[],
 } as const;
 
-export type PendingKey = 'address' | 'fax' | 'hours' | 'insurers' | 'zips' | 'license' | 'videoUrl';
+/** Address on one line, for metadata, JSON-LD and the maps link. */
+export const addressLine = `${site.address.street}, ${site.address.locality}, ${site.address.region} ${site.address.postalCode}`;
+
+export const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addressLine)}`;
+
+export type PendingKey = 'insurers' | 'license' | 'languages';
 
 /** Human notes for each CLIENT-CONFIRM field. Source for CONFIRM.md. */
 export const pending: Record<PendingKey, string> = {
-  address: 'Street address in La Mesa, CA',
-  fax: 'Referral fax number',
-  hours: 'Office hours',
-  insurers: 'Accepted insurers and payers',
-  zips: 'ZIP codes / areas served in San Diego County',
-  license: 'State license and certification numbers',
-  videoUrl: 'Testimonial video source URL and permission to embed',
+  insurers: 'List of specific insurance plans accepted, if the client wants them named',
+  license: 'State license number, Medicare provider number, and the exact wording of the Joint Commission accreditation',
+  languages: 'Which languages the clinicians speak',
 };
 
 export type ImageKey =
@@ -68,7 +103,9 @@ export const images: Record<ImageKey, {
     file: 'hero.jpg',
     alt: 'A nurse in blue scrubs takes the blood pressure of a smiling older man on his living-room sofa.',
     position: '60% 20%',
-    phonePosition: '72% 20%',
+    // Phones: enlarged 1.5x about the top centre (app/globals.css), this puts
+    // the patient's face in the right half with his smile above the card.
+    phonePosition: '77% 0%',
   },
   nurse: {
     file: 'nurse.jpg',

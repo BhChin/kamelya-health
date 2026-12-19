@@ -23,6 +23,8 @@ type Screen = {
   /**
    * Landscape screens from 768px, where no crop can clear the bottom left:
    * the word (and its shade) move to the top right instead, a little narrower.
+   * On phones, where her face fills the bottom of the portrait crop, the word
+   * moves to the top too (full width, left-aligned).
    */
   topRight?: boolean;
 };

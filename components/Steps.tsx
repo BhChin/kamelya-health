@@ -1,10 +1,15 @@
-import { Confirm } from '@/lib/confirm';
 import { StepsMotion } from './StepsMotion';
 
-const steps: { title: string; line: string | null; note?: string }[] = [
-  { title: 'Call.', line: 'The first conversation is free.' },
-  { title: 'We visit.', line: null, note: 'Step 2 line: what happens at the first visit' },
-  { title: 'Care begins.', line: null, note: 'Step 3 line: how care starts after the visit' },
+/**
+ * Built only from what Kamelya publishes: free first conversation and same
+ * business day call-back, free in-home safety evaluation and full review, a
+ * care plan built with family and doctor and reviewed regularly. No
+ * timeframe for when care starts: the client publishes none (CONFIRM.md).
+ */
+const steps: { title: string; line: string }[] = [
+  { title: 'Call.', line: 'The first conversation is free, and we call back the same business day.' },
+  { title: 'We visit.', line: 'A free in-home safety evaluation and a full review of health history, medications and needs.' },
+  { title: 'Care begins.', line: 'Your team builds a care plan with you, your family and your doctor, and reviews it regularly.' },
 ];
 
 /**
@@ -34,13 +39,7 @@ export function Steps() {
                 <span className="line-rise">{s.title}</span>
               </span>
             </h3>
-            {s.line ? (
-              <p className="step-line text-[20px] leading-snug text-mute">{s.line}</p>
-            ) : (
-              <span className="step-line text-[20px] leading-snug text-mute">
-                <Confirm note={s.note ?? 'Step line'}>{null}</Confirm>
-              </span>
-            )}
+            <p className="step-line text-[20px] leading-snug text-mute">{s.line}</p>
           </li>
         ))}
       </ol>

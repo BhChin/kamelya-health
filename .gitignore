@@ -8,3 +8,8 @@ out/
 npm-debug.log*
 .DS_Store
 .claude/settings.local.json
+
+.vercel
+
+# Video source files, never committed
+assets-src/

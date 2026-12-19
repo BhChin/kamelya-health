@@ -14,6 +14,16 @@
   --dur-fast: 250ms;
   --dur-base: 600ms;
   --nav-h: 64px;
+  /* The space the docked bar takes on phones (components/Nav.tsx): the 56px
+     pill, its 12px bottom offset, 16px of breathing room and the device safe
+     area. 0 wherever the bar is not shown. Everything that must clear the bar
+     (hero card, word screens, footer) reads this; nothing hard-codes it. */
+  --dock-space: 0px;
+}
+@media (max-width: 767px) {
+  :root {
+    --dock-space: calc(56px + 12px + 16px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 html {
@@ -29,13 +39,6 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-/* Mobile: keep content clear of the docked call bar. */
-@media (max-width: 767px) {
-  body {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom));
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -180,10 +183,30 @@ body {
 .screen-fit {
   min-height: 0;
 }
-/* The hero is exactly one viewport, so the screen after it starts flush: its
-   32px overlap would otherwise show as a strip in the first viewport. */
+/* The statement rises over the hero like a card over a picture, so the hero
+   is what shows behind its rounded corners from first contact on.
+   768px up, motion allowed: the hero holds in place (sticky inside
+   .hero-stack, which ends the hold with the statement) and the statement
+   starts flush below it, scrolling up over it. Nothing dims the hero;
+   HeroMotion only lets its plate settle from 1 to 1.04 as it is covered.
+   The hold ends as the statement's bottom reaches the screen's bottom.
+   Phones and reduced motion: no hold; the statement overlaps the hero by its
+   corner radius, so the corners still show the hero and never the page. */
 #statement {
-  margin-top: 0;
+  margin-top: -32px;
+}
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  html:not(.qa-reduce) #hero {
+    position: sticky;
+    top: 0;
+  }
+  /* At least a screen tall, so the hero is fully covered before the hold
+     ends and never seen moving. */
+  html:not(.qa-reduce) #statement {
+    margin-top: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -194,15 +217,6 @@ body {
     font-weight: 500;
     letter-spacing: -0.035em;
     line-height: 0.95;
-  }
-  .skip-link {
-    position: absolute;
-    left: 1rem;
-    top: -100px;
-    z-index: 100;
-  }
-  .skip-link:focus {
-    top: 1rem;
   }
 }
 
@@ -238,6 +252,18 @@ body {
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   transition: color var(--dur-fast) var(--ease-soft);
+}
+/* The skip link is a .btn; this must stay outside @layer components and after
+   .btn, or .btn's position: relative wins and the link sits in flow as a 48px
+   strip above the hero. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+}
+.skip-link:focus {
+  top: 1rem;
 }
 .btn:focus-visible {
   outline: 2px solid var(--btn-ring);
@@ -414,58 +440,6 @@ body {
     color: var(--btn-fg);
   }
 }
-
-
-/* ------------------------------------------------------------------ */
-/* The pill that follows you.                                          */
-/* Mobile (default): docked bottom bar. Desktop: floating top pill     */
-/* that compacts after the hero. Width and position move with CSS      */
-/* transitions; Nav.tsx drives the hover indicator and the menu panel. */
-/* ------------------------------------------------------------------ */
-.nav {
-  --nav-bg: rgb(42 32 24 / 0.88);
-  --nav-pill-h: 64px;
-  position: fixed;
-  z-index: 50;
-  left: 12px;
-  right: 12px;
-  bottom: max(12px, env(safe-area-inset-bottom));
-}
-.nav-pill {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px;
-  border-radius: 999px;
-  background: var(--nav-bg);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  color: var(--ivory);
-}
-/* While the menu is open the panel carries the surface, so the pill and
-   the panel read as one shape. */
-.nav-pill:has(.nav-menu[open]) {
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-.nav-brand,
-.nav-links {
-  display: none;
-}
-.nav-call {
-  order: 1;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.nav-callback {
-  order: 2;
-  flex: 1 1 auto;
-  min-width: 0;
-  padding-left: 1rem;
-}
 /* The big number in the call block: a phone button at display size. */
 .call-number {
   --btn-h: 1.3em;
@@ -481,225 +455,6 @@ body {
 .call-number .btn-phone-icon {
   width: 0.8em;
   height: 0.8em;
-}
-.nav-menu {
-  flex: none;
-}
-@media (max-width: 359px) {
-  .nav-pill {
-    gap: 6px;
-    padding: 6px;
-  }
-  .nav-call {
-    padding: 0 10px;
-  }
-  .nav-callback {
-    padding-left: 10px;
-  }
-  .nav-call,
-  .nav-callback {
-    font-size: 17px;
-  }
-}
-.nav-menu {
-  order: 3;
-}
-.nav-menu > summary {
-  list-style: none;
-  cursor: pointer;
-}
-.nav-menu > summary::-webkit-details-marker {
-  display: none;
-}
-.nav-menu-btn {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 999px;
-  overflow: hidden;
-}
-.nav-menu-btn:hover {
-  background: rgb(251 246 238 / 0.12);
-}
-/* Two lines that fold into an X. */
-.nav-burger path {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 0.35s var(--ease-soft);
-}
-.nav-menu[open] .nav-burger path:first-child {
-  transform: translateY(4px) rotate(45deg);
-}
-.nav-menu[open] .nav-burger path:last-child {
-  transform: translateY(-4px) rotate(-45deg);
-}
-/* The panel: the pill's own surface grown upward (phones) or downward
-   (desktop), sitting behind the pill's contents. Nav.tsx clips it to the
-   pill's height first and opens it from there. */
-.nav-panel {
-  position: absolute;
-  z-index: -1;
-  right: 0;
-  left: 0;
-  bottom: 0;
-  padding: 12px 12px var(--nav-pill-h);
-  border-radius: 32px;
-  background: var(--nav-bg);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-.nav-panel a {
-  display: flex;
-  align-items: center;
-  min-height: 52px;
-  padding: 0 16px;
-  border-radius: 999px;
-  font-size: 20px;
-}
-.nav-panel a:hover {
-  background: rgb(251 246 238 / 0.12);
-}
-
-@media (min-width: 768px) {
-  .nav {
-    left: 50%;
-    right: auto;
-    bottom: auto;
-    top: 16px;
-    transform: translateX(-50%);
-    transition:
-      left 0.5s var(--ease-inout),
-      transform 0.5s var(--ease-inout);
-  }
-  .nav[data-compact] {
-    left: calc(100% - 16px);
-    transform: translateX(-100%);
-  }
-  .nav-pill {
-    gap: 4px;
-  }
-  .nav-brand {
-    display: inline-flex;
-    align-items: center;
-    min-height: 48px;
-    padding: 0 14px 0 18px;
-    border-radius: 999px;
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-  .nav-links {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    max-width: 30rem;
-    padding: 4px;
-    margin: -4px 0;
-    overflow: hidden;
-    opacity: 1;
-    visibility: visible;
-    transition:
-      max-width 0.5s var(--ease-inout),
-      opacity 0.3s 0.1s,
-      visibility 0s;
-  }
-  .nav-links > li {
-    transition: transform 0.5s var(--ease-inout);
-  }
-  .nav-links a {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-height: 48px;
-    padding: 0 16px;
-    border-radius: 999px;
-    font-size: 18px;
-    white-space: nowrap;
-  }
-  /* The hover indicator: one pill that slides between links (Nav.tsx). */
-  .nav-ind {
-    position: absolute;
-    top: 4px;
-    left: 0;
-    height: 48px;
-    width: 0;
-    border-radius: 999px;
-    background: rgb(251 246 238 / 0.12);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .nav[data-compact] .nav-links {
-    max-width: 0;
-    padding: 0;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      max-width 0.5s var(--ease-inout),
-      padding 0.5s var(--ease-inout),
-      opacity 0.25s,
-      visibility 0s 0.5s;
-  }
-  .nav[data-compact] .nav-links > li {
-    transform: translateX(8px);
-  }
-  .nav-menu {
-    order: 0;
-  }
-  .nav-menu-btn {
-    width: auto;
-    max-width: 0;
-    min-width: 0;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      max-width 0.5s var(--ease-inout),
-      opacity 0.3s,
-      visibility 0s 0.5s;
-  }
-  .nav-menu-btn > svg {
-    flex: none;
-    margin: 0 12px;
-    transform: scale(0.6);
-    transition: transform 0.5s var(--ease-inout);
-  }
-  .nav[data-compact] .nav-menu-btn {
-    max-width: 48px;
-    opacity: 1;
-    visibility: visible;
-    transition:
-      max-width 0.5s var(--ease-inout),
-      opacity 0.3s 0.2s,
-      visibility 0s;
-  }
-  .nav[data-compact] .nav-menu-btn > svg {
-    transform: scale(1);
-  }
-  .nav-call {
-    order: 0;
-    flex: none;
-  }
-  .nav-callback {
-    display: none;
-  }
-  .nav-panel {
-    left: auto;
-    bottom: auto;
-    top: 0;
-    width: 18rem;
-    padding: var(--nav-pill-h) 12px 12px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav,
-  .nav-links,
-  .nav-links > li,
-  .nav-menu-btn,
-  .nav-menu-btn > svg,
-  .nav-burger path {
-    transition: none;
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -746,17 +501,18 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Preloader: bloom, then one soft wipe. In the server HTML, above all.  */
-/* `no-preloader` is set on <html> pre-paint on repeat visits and under */
-/* reduced motion. If the script never runs, the failsafe hides the     */
-/* overlay after 3s so the site is never stuck behind it.               */
+/* Preloader: the lotus blooms, "Kamelya" appears, the screen leaves.    */
+/* Two variants (components/preloader): D fades, C slides. In the       */
+/* server HTML, above all. `no-preloader` is set on <html> pre-paint on  */
+/* repeat visits and under reduced motion. If the script never runs,    */
+/* the failsafe hides the overlay after 3s so the site is never stuck.  */
 /* ------------------------------------------------------------------ */
 #preloader {
   position: fixed;
   inset: 0;
   z-index: 9999;
   overflow: hidden;
-  background: #fbf6ee;
+  background: var(--ivory);
   animation: preloader-failsafe 1ms linear 3s forwards;
 }
 .no-preloader #preloader {
@@ -770,6 +526,125 @@ body {
   to {
     visibility: hidden;
   }
+}
+/* The lockup: a centred column, lotus over name, centred in the small
+   viewport so phones with the address bar showing still centre it. */
+.preloader-lockup {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  color: var(--ink);
+}
+.preloader-name {
+  font-family: inherit;
+  line-height: 1;
+  white-space: nowrap;
+}
+/* D, "Quiet": a small lotus and a small, understated name. */
+.preloader-quiet {
+  gap: 18px;
+}
+.preloader-quiet .preloader-lotus {
+  width: clamp(84px, 8vw, 120px);
+}
+.preloader-quiet .preloader-name {
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+/* C, "Big name": the name spans most of the width; each letter rises out
+   of the wrapper, whose bottom padding keeps the "y" descender unclipped. */
+.preloader-big {
+  gap: 10px;
+}
+.preloader-big .preloader-lotus {
+  width: clamp(72px, 9vw, 130px);
+}
+.preloader-big .preloader-name {
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  font-size: clamp(72px, 20vw, 320px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+.preloader-letter {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* The preloader test control (components/preloader/PreloaderDebug.tsx):
+   a dark pill like the nav, bottom-right, raised above the docked bar on
+   phones. Above the page (nav is 50), below the preloader (9999). */
+.preloader-debug {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--dock-space) + 16px);
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--ivory);
+  font-size: 13px;
+  line-height: 1;
+  box-shadow: 0 8px 24px rgb(42 32 24 / 0.18);
+}
+.preloader-debug-label {
+  margin-right: 4px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.preloader-debug-seg {
+  display: flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgb(251 246 238 / 0.12);
+}
+.preloader-debug-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);
+}
+.preloader-debug-btn[aria-pressed='true'] {
+  background: var(--ivory);
+  color: var(--ink);
+}
+.preloader-debug-seg .preloader-debug-btn:hover:not([aria-pressed='true']) {
+  background: rgb(251 246 238 / 0.14);
+}
+/* Replay is a button in its own right: ivory fill like the site's other
+   calls to action, not a text label beside the switch. */
+.preloader-debug-replay {
+  padding: 0 18px;
+  border: 2px solid var(--ivory);
+  background: var(--ivory);
+  color: var(--ink);
+}
+.preloader-debug-replay:hover {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+.preloader-debug-btn:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
 }
 
 /* ------------------------------------------------------------------ */
@@ -792,13 +667,18 @@ body {
   --fh: max(100cqh, 66.6667cqw);
   --fx: calc((100cqw - var(--fw)) * var(--px));
   --fy: calc((100cqh - var(--fh)) * var(--py));
-  --word-fs: clamp(96px, 17vw, 300px);
+  /* Width or height, whichever is tighter: 17vw on a 1440 x 900 screen, 27svh
+     on wide, short windows where two lines of 17vw would run off the bottom. */
+  --word-fs: min(17vw, 27svh);
   --word-top: calc(var(--fy) + var(--fh) * 0.36);
+  /* Both lines end at least 5svh above the hero's bottom: 2 x 0.88 line-height,
+     plus the 0.18em the two masks' collapsed negative margins leave between them. */
+  --word-max-top: calc(100cqh - 5svh - 1.94 * var(--word-fs));
 }
 .depth-word {
   position: absolute;
   left: max(40px, calc(var(--fx) + var(--fw) * 0.028));
-  top: var(--word-top);
+  top: min(var(--word-top), var(--word-max-top));
   margin: 0;
   color: #fff;
   font-family: var(--font-sans), system-ui, sans-serif;
@@ -866,8 +746,18 @@ body {
 @media (max-width: 767px) {
   .hero-plate {
     --px: 0.72;
-    /* Just under the mobile wordmark pill. */
-    --word-top: 76px;
+    /* Under the wordmark pill; 96px of 812 leaves the ground visible above. */
+    --word-top: 96px;
+    --word-fs: clamp(64px, 24vw, 104px);
+  }
+  /* Phones: the 3:2 photo is cropped to a 9:19.5 screen, so the patient's head
+     (12% down the photo) would start 100px from the top, under the headline.
+     Both layers, photo and cutout, are enlarged 1.5x about the top centre with
+     the same object-position (content/site.ts), so they stay aligned pixel for
+     pixel and his head starts under the first line. */
+  .hero-plate img {
+    transform: scale(1.5);
+    transform-origin: 50% 0%;
   }
   .depth-word {
     left: 16px;
@@ -911,7 +801,7 @@ body {
      width in em (WordScreens.tsx); the svh cap keeps it on short, wide screens. */
   --word-span: 88vw;
   --word-fs: min(calc(var(--word-span) / var(--word-em)), 46svh);
-  --word-pad: 104px; /* clears the pill below the word */
+  --word-pad: calc(var(--dock-space) + 92px); /* the pill (above the dock) and 24px, below the word */
   position: relative;
   display: flex;
   align-items: flex-end;
@@ -974,7 +864,7 @@ body {
   --btn-ring: #fff;
   position: absolute;
   right: 16px;
-  bottom: 28px;
+  bottom: calc(var(--dock-space) + 16px);
   border-color: transparent;
   background: var(--ivory);
   color: var(--ink);
@@ -994,6 +884,22 @@ body {
   .word-screen-pill {
     right: 40px;
     bottom: 40px;
+  }
+}
+
+/* Phones: the same screen's main face fills the bottom of the portrait crop,
+   where no object-position can lift it clear of the word, so the word goes to
+   the top instead (full 88vw, left-aligned) and the shade anchors top left. */
+@media (max-width: 767px) {
+  .word-screen[data-word-at='top-right'] {
+    --word-top: 104px;
+    align-items: flex-start;
+  }
+  .word-screen[data-word-at='top-right'] .word-screen-word {
+    padding: var(--word-top) 16px 0;
+  }
+  .word-screen[data-word-at='top-right'] .word-shade {
+    --at: 0% 0%;
   }
 }
 
@@ -1021,25 +927,40 @@ body {
 }
 
 /* The amber steps screen: three full-width rows, an ink rule between them. */
+/* Phones: number above the word, the line 12px under it, 28px before the rule. */
 .step-row {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: clamp(20px, 2.6vw, 40px) 0;
+  gap: 0;
+  padding: 20px 0 28px;
   border-top: 1px solid var(--ink);
 }
 .step-row:first-child {
   border-top: 0;
 }
 .step-title {
-  font-size: clamp(56px, 9vw, 150px);
+  font-size: clamp(48px, 15vw, 72px);
   white-space: nowrap;
+}
+.step-line {
+  margin-top: 12px;
+}
+/* An unconfirmed line renders nothing in production: no gap where it would be. */
+.step-line:empty {
+  display: none;
 }
 @media (min-width: 768px) {
   .step-row {
     flex-direction: row;
     align-items: baseline;
     gap: clamp(20px, 2.5vw, 40px);
+    padding: clamp(20px, 2.6vw, 40px) 0;
+  }
+  .step-title {
+    font-size: clamp(56px, 9vw, 150px);
+  }
+  .step-line {
+    margin-top: 0;
   }
   .step-num {
     flex: none;
@@ -1167,6 +1088,162 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
+/* Footer (components/Footer.tsx): ink ground, 32px rounded top        */
+/* corners overlapping the section above like the colour screens.      */
+/* Muted ivory is 60%: 6.16:1 on ink (AA needs 4.5:1).                 */
+/* ------------------------------------------------------------------ */
+.footer {
+  position: relative;
+  z-index: 1;
+  margin-top: -32px;
+  border-radius: 32px 32px 0 0;
+  background: var(--ink);
+  color: var(--ivory);
+  /* The dock on phones (--dock-space) sits below the big name's clip. */
+  padding-bottom: var(--dock-space);
+  overflow-x: clip;
+}
+.footer-inner {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+.footer-muted {
+  color: rgb(251 246 238 / 0.6);
+}
+.footer-label {
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+/* The phone number: the site's phone button at display size, quiet on ink. */
+.footer-number {
+  --btn-bg: transparent;
+  --btn-fg: var(--ivory);
+  --btn-fill: var(--ivory);
+  --btn-fill-fg: var(--ink);
+  --btn-ring: var(--ivory);
+  --btn-h: 1.3em;
+  margin-left: -0.2em;
+  font-size: clamp(32px, 4vw, 56px);
+  letter-spacing: -0.03em;
+  padding: 0 0.3em 0 0.2em;
+  gap: 0.25em;
+}
+.footer-number .btn-text {
+  display: block;
+  line-height: var(--btn-h);
+}
+.footer-number .btn-phone-icon {
+  width: 0.7em;
+  height: 0.7em;
+}
+.footer-address {
+  text-decoration: none;
+}
+.footer-address > span {
+  position: relative;
+}
+.footer-address > span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.4s var(--ease-soft);
+}
+.footer-address:hover > span::after,
+.footer-address:focus-visible > span::after {
+  transform: scaleX(1);
+  transform-origin: 0 50%;
+}
+.footer-address svg {
+  display: inline-block;
+  margin-left: 0.35em;
+  vertical-align: -0.15em;
+}
+.footer-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgb(251 246 238 / 0.3);
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+/* The big name: decorative, 8% ivory, bottom fifth clipped off the page.
+   The wrapper is also the mask the letters rise out of (FooterMotion). */
+.footer-name-wrap {
+  position: relative;
+  margin-top: 2.5rem;
+  padding: 0 1rem;
+  overflow: hidden;
+  /* 0.22em for the lotus above the K, then a 0.8em line box of which about
+     four fifths of the letters show; the rest runs off the page. */
+  height: calc(0.22em + 0.8em * 0.86);
+  font-size: 21vw;
+  pointer-events: none;
+  user-select: none;
+}
+.footer-name {
+  position: absolute;
+  left: 1rem;
+  top: 0.22em; /* room for the lotus above the K */
+  display: block;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.8;
+  color: var(--ivory);
+  opacity: 0.08;
+  white-space: nowrap;
+}
+.footer-char {
+  display: inline-block;
+}
+/* The lotus mark is filled and coloured (components/LotusMark.tsx); on ink
+   it is flattened to ivory at the same 8%. */
+.footer-lotus {
+  position: absolute;
+  left: 1.1rem;
+  top: 0.07em;
+  width: 0.24em;
+  height: auto;
+  opacity: 0.08;
+  filter: brightness(0) invert(1);
+}
+@media (min-width: 768px) {
+  .footer-inner {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+  .footer-name-wrap {
+    padding: 0 2.5rem;
+  }
+  .footer-name {
+    left: 2.5rem;
+  }
+  .footer-lotus {
+    left: 2.6rem;
+  }
+}
+@media (max-width: 767px) {
+  .footer-name-wrap {
+    font-size: 24vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-address > span::after {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* <Confirm> outline (dev only)                                        */
 /* ------------------------------------------------------------------ */
 .confirm-outline {
@@ -1254,4 +1331,49 @@ body {
   opacity: 0;
   transform: scale(0);
   transform-origin: 0 0;
+}
+
+/* Hero video mode (components/HeroVideo.tsx). The gate in Hero.tsx sets
+   data-hero on <html> before first paint; nothing below applies in photo
+   mode, so the poster is never fetched there and the cutout stays. */
+.hero-video-layer,
+.hero-video-controls {
+  display: none;
+}
+html[data-hero='video'] .hero-video-layer {
+  display: block;
+  background: url('/video/hero-poster.jpg') 50% 50% / cover no-repeat;
+}
+html[data-hero='video'] [data-hero-cutout] {
+  display: none;
+}
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s linear;
+}
+.hero-video.is-ready {
+  opacity: 1;
+}
+/* The pause/play button: a flex sibling of the card, so the two never overlap. */
+html[data-hero='video'] .hero-video-controls {
+  display: block;
+}
+.hero-video-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--ivory);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgb(42 32 24 / 0.18);
+}
+.hero-video-toggle:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
 }

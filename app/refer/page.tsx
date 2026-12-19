@@ -5,7 +5,7 @@ import { site } from '@/content/site';
 
 export const metadata: Metadata = {
   title: `Refer a patient | ${site.name}`,
-  description: `Refer a patient to ${site.name}. Call ${site.phone.display}.`,
+  description: `Refer a patient to ${site.name}. Call ${site.phone.display} or fax ${site.fax.display}.`,
 };
 
 /** Built for someone with ninety seconds: no motion, no hero photo, phone first. */
@@ -23,14 +23,10 @@ export default function ReferPage() {
             </a>
           </dd>
         </div>
-        {hasOrDev(site.fax) && (
-          <div className="rounded-card border-2 border-ink p-6">
-            <dt className="text-[18px] text-mute">Fax</dt>
-            <dd className="mt-1 text-[clamp(1.75rem,3vw,2.25rem)] font-medium">
-              <Confirm note="Referral fax number">{site.fax}</Confirm>
-            </dd>
-          </div>
-        )}
+        <div className="rounded-card border-2 border-ink p-6">
+          <dt className="text-[18px] text-mute">Fax</dt>
+          <dd className="mt-1 text-[clamp(1.75rem,3vw,2.25rem)] font-medium">{site.fax.display}</dd>
+        </div>
       </dl>
 
       <div className="mt-16 grid gap-16 md:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] md:gap-20">
@@ -45,23 +41,24 @@ export default function ReferPage() {
         </section>
 
         <div className="space-y-12">
-          {hasOrDev(site.insurers) && (
-            <section aria-labelledby="insurance-title">
-              <h2 id="insurance-title" className="display text-[clamp(1.75rem,2.8vw,2.5rem)]">
-                Insurance
-              </h2>
+          <section aria-labelledby="insurance-title">
+            <h2 id="insurance-title" className="display text-[clamp(1.75rem,2.8vw,2.5rem)]">
+              Insurance
+            </h2>
+            <p className="mt-4 text-[20px]">{site.payment}</p>
+            {hasOrDev(site.insurers) && (
               <p className="mt-4 text-[20px]">
-                <Confirm note="Accepted insurers and payers">{site.insurers.join(', ')}</Confirm>
+                <Confirm note="List of specific insurance plans accepted, if the client wants them named">{site.insurers.join(', ')}</Confirm>
               </p>
-            </section>
-          )}
-          <section aria-labelledby="zips-title">
-            <h2 id="zips-title" className="display text-[clamp(1.75rem,2.8vw,2.5rem)]">
+            )}
+          </section>
+          <section aria-labelledby="areas-title">
+            <h2 id="areas-title" className="display text-[clamp(1.75rem,2.8vw,2.5rem)]">
               Areas we serve
             </h2>
-            <p className="mt-4 text-[20px]">
-              {site.region}.{' '}
-              <Confirm note="ZIP codes / areas served in San Diego County">{site.zips.join(', ')}</Confirm>
+            <p className="mt-4 max-w-[40ch] text-[20px]">We serve all of {site.region}.</p>
+            <p className="mt-4 max-w-[40ch] text-[20px] text-mute">
+              In the home, and in assisted and independent living, memory care units, board and cares and group homes. In some cases, virtually.
             </p>
           </section>
         </div>
